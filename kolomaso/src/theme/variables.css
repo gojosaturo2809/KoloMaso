@@ -1,2 +1,37 @@
 /* For information on how to create your own theme, please refer to:
 http://ionicframework.com/docs/theming/ */
+
+:root {
+  /* Couleurs principales */
+  --kolomaso-primary: #2563eb;
+  --kolomaso-primary-dark: #1d4ed8;
+  --kolomaso-primary-light: #eff6ff;
+
+  /* Arrière-plans */
+  --kolomaso-background: #f8fafc;
+  --kolomaso-surface: #ffffff;
+
+  /* Texte */
+  --kolomaso-text: #0f172a;
+  --kolomaso-text-secondary: #64748b;
+  --kolomaso-text-muted: #94a3b8;
+
+  /* Bordures */
+  --kolomaso-border: #e2e8f0;
+
+  /* États */
+  --kolomaso-success: #16a34a;
+  --kolomaso-warning: #d97706;
+  --kolomaso-danger: #dc2626;
+
+  /* Design */
+  --kolomaso-radius-sm: 8px;
+  --kolomaso-radius-md: 12px;
+  --kolomaso-radius-lg: 18px;
+
+  --kolomaso-shadow-sm:
+    0 1px 3px rgba(15, 23, 42, 0.08);
+
+  --kolomaso-shadow-md:
+    0 10px 30px rgba(15, 23, 42, 0.08);
+}
