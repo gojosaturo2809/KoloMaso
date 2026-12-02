@@ -1,0 +1,36 @@
+[33mcommit dcd3db875b59e12d7f8c1851dec5270d25b48fb8[m[33m ([m[1;32mfeature-authentification[m[33m)[m
+Author: Hasiman <hasimanjaka2809@gmail.com>
+Date:   Wed Dec 2 23:09:37 2026 +0300
+
+    add feature catalogue et seed des donnees
+
+ kolomaso/package-lock.json            |  10 [32m+[m[31m-[m
+ kolomaso/package.json                 |   2 [32m+[m[31m-[m
+ kolomaso/public/frames.zip            | Bin [31m0[m -> [32m2543613[m bytes
+ kolomaso/public/frames/frame-01.png   | Bin [31m0[m -> [32m112997[m bytes
+ kolomaso/public/frames/frame-02.png   | Bin [31m0[m -> [32m99728[m bytes
+ kolomaso/public/frames/frame-03.png   | Bin [31m0[m -> [32m104508[m bytes
+ kolomaso/public/frames/frame-04.png   | Bin [31m0[m -> [32m99359[m bytes
+ kolomaso/public/frames/frame-05.png   | Bin [31m0[m -> [32m144663[m bytes
+ kolomaso/public/frames/frame-06.png   | Bin [31m0[m -> [32m77995[m bytes
+ kolomaso/public/frames/frame-07.png   | Bin [31m0[m -> [32m99354[m bytes
+ kolomaso/public/frames/frame-08.png   | Bin [31m0[m -> [32m151354[m bytes
+ kolomaso/public/frames/frame-09.png   | Bin [31m0[m -> [32m108872[m bytes
+ kolomaso/public/frames/frame-10.png   | Bin [31m0[m -> [32m85441[m bytes
+ kolomaso/public/frames/frame-11.png   | Bin [31m0[m -> [32m90991[m bytes
+ kolomaso/public/frames/frame-12.png   | Bin [31m0[m -> [32m120297[m bytes
+ kolomaso/public/frames/frame-13.png   | Bin [31m0[m -> [32m117281[m bytes
+ kolomaso/public/frames/frame-14.png   | Bin [31m0[m -> [32m122666[m bytes
+ kolomaso/public/frames/frame-15.png   | Bin [31m0[m -> [32m123961[m bytes
+ kolomaso/src/components/FrameCard.vue | 216 [32m+++++++++++++++++++[m
+ kolomaso/src/router/index.ts          |  49 [32m++++[m[31m-[m
+ kolomaso/src/services/firestore.ts    |  81 [32m++++++[m[31m--[m
+ kolomaso/src/services/frames.ts       |  31 [32m+++[m
+ kolomaso/src/services/opticians.ts    |  42 [32m++++[m
+ kolomaso/src/utils/format.ts          |  15 [32m++[m
+ kolomaso/src/utils/seed.ts            | 376 [32m++++++++++++++++++++++++++++++++++[m
+ kolomaso/src/views/CataloguePage.vue  | 364 [32m++++++++++++++++++++++++++++++++[m
+ kolomaso/src/views/ProfilePage.vue    |  89 [32m++++++++[m
+ kolomaso/src/views/ScanPage.vue       |  62 [32m++++++[m
+ kolomaso/src/views/TabsPage.vue       |  42 [32m++++[m
+ 29 files changed, 1348 insertions(+), 31 deletions(-)

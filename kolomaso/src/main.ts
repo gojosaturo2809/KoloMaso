@@ -1,4 +1,5 @@
 import { IonicVue } from '@ionic/vue';
+import { defineCustomElements } from '@ionic/pwa-elements/loader';
 import { createApp } from 'vue';
 
 import App from './App.vue';
@@ -34,6 +35,7 @@ import '@ionic/vue/css/palettes/dark.system.css';
 
 /* Theme variables */
 import './theme/variables.css';
+defineCustomElements(window);
 initializeAuth()
 const app = createApp(App).use(IonicVue).use(router);
 

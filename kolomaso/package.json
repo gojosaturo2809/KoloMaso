@@ -21,6 +21,7 @@
     "@capacitor/android": "^9.0.0",
     "@capacitor/camera": "^9.0.0",
     "@capacitor/core": "^9.0.0",
+    "@ionic/pwa-elements": "^3.4.0",
     "@ionic/vue": "^9.0.0",
     "@ionic/vue-router": "^9.0.0",
     "@mediapipe/tasks-vision": "^1.2.3",
