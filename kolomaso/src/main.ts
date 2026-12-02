@@ -19,6 +19,7 @@ import '@ionic/vue/css/text-alignment.css';
 import '@ionic/vue/css/text-transformation.css';
 import '@ionic/vue/css/flex-utils.css';
 import '@ionic/vue/css/display.css';
+import { initializeAuth } from './composables/useAuth'
 
 /**
  * Ionic Dark Mode
@@ -33,7 +34,7 @@ import '@ionic/vue/css/palettes/dark.system.css';
 
 /* Theme variables */
 import './theme/variables.css';
-
+initializeAuth()
 const app = createApp(App).use(IonicVue).use(router);
 
 router.isReady().then(() => {

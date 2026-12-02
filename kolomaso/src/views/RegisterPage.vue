@@ -1,0 +1,382 @@
+<template>
+  <ion-page>
+    <ion-content :fullscreen="true">
+      <div class="register-page">
+
+        <div class="register-container">
+
+          <!-- Retour -->
+          <router-link to="/login" class="back-link">
+            ← Retour à la connexion
+          </router-link>
+
+          <!-- Brand -->
+          <div class="brand">
+            <div class="brand-logo">
+              K
+            </div>
+
+            <div>
+              <h1>Kolomaso</h1>
+              <p>Votre vision, votre style.</p>
+            </div>
+          </div>
+
+          <!-- Introduction -->
+          <div class="welcome">
+            <h2>Créer votre compte</h2>
+
+            <p>
+              Rejoignez Kolomaso pour trouver des montures
+              adaptées à votre visage.
+            </p>
+          </div>
+
+          <!-- Formulaire -->
+          <form @submit.prevent="handleRegister">
+
+            <div class="field">
+              <label for="name">Nom complet</label>
+
+              <ion-input
+                id="name"
+                v-model="displayName"
+                type="text"
+                placeholder="Votre nom"
+                fill="outline"
+                required
+              />
+            </div>
+
+            <div class="field">
+              <label for="email">Adresse e-mail</label>
+
+              <ion-input
+                id="email"
+                v-model="email"
+                type="email"
+                placeholder="exemple@email.com"
+                fill="outline"
+                required
+              />
+            </div>
+
+            <div class="field">
+              <label for="password">Mot de passe</label>
+
+              <ion-input
+                id="password"
+                v-model="password"
+                type="password"
+                placeholder="Au moins 6 caractères"
+                fill="outline"
+                required
+              />
+            </div>
+
+            <div class="field">
+              <label for="confirmPassword">
+                Confirmer le mot de passe
+              </label>
+
+              <ion-input
+                id="confirmPassword"
+                v-model="confirmPassword"
+                type="password"
+                placeholder="Répétez votre mot de passe"
+                fill="outline"
+                required
+              />
+            </div>
+
+            <div
+              v-if="errorMessage"
+              class="error-message"
+            >
+              {{ errorMessage }}
+            </div>
+
+            <ion-button
+              type="submit"
+              expand="block"
+              class="register-button"
+              :disabled="loading"
+            >
+              {{
+                loading
+                  ? 'Création du compte...'
+                  : 'Créer mon compte'
+              }}
+            </ion-button>
+
+          </form>
+
+          <!-- Connexion -->
+          <div class="login-link">
+            <span>Vous avez déjà un compte ?</span>
+
+            <router-link to="/login">
+              Se connecter
+            </router-link>
+          </div>
+
+        </div>
+
+      </div>
+    </ion-content>
+  </ion-page>
+</template>
+
+<script setup lang="ts">
+import { ref } from 'vue'
+import { useRouter } from 'vue-router'
+
+import {
+  IonPage,
+  IonContent,
+  IonInput,
+  IonButton,
+} from '@ionic/vue'
+
+import { useAuth } from '@/composables/useAuth'
+
+const router = useRouter()
+
+const { register } = useAuth()
+
+const displayName = ref('')
+const email = ref('')
+const password = ref('')
+const confirmPassword = ref('')
+
+const loading = ref(false)
+const errorMessage = ref('')
+
+async function handleRegister() {
+  errorMessage.value = ''
+
+  if (password.value !== confirmPassword.value) {
+    errorMessage.value =
+      'Les mots de passe ne correspondent pas.'
+    return
+  }
+
+  if (password.value.length < 6) {
+    errorMessage.value =
+      'Le mot de passe doit contenir au moins 6 caractères.'
+    return
+  }
+
+  loading.value = true
+
+  try {
+    await register(
+      email.value,
+      password.value,
+      displayName.value
+    )
+
+    await router.push('/tabs/home')
+
+  } catch (error: any) {
+    errorMessage.value =
+      getFirebaseErrorMessage(error)
+  } finally {
+    loading.value = false
+  }
+}
+
+function getFirebaseErrorMessage(error: any): string {
+  switch (error?.code) {
+    case 'auth/email-already-in-use':
+      return 'Cette adresse e-mail est déjà utilisée.'
+
+    case 'auth/invalid-email':
+      return 'Adresse e-mail invalide.'
+
+    case 'auth/weak-password':
+      return 'Le mot de passe est trop faible.'
+
+    default:
+      return 'Impossible de créer le compte. Veuillez réessayer.'
+  }
+}
+</script>
+
+<style scoped>
+.register-page {
+  min-height: 100%;
+  background: var(--kolomaso-background);
+
+  display: flex;
+  justify-content: center;
+
+  padding: 24px 20px;
+}
+
+.register-container {
+  width: 100%;
+  max-width: 420px;
+}
+
+/* Retour */
+
+.back-link {
+  display: inline-block;
+
+  margin-bottom: 32px;
+
+  color: var(--kolomaso-text-secondary);
+
+  font-size: 13px;
+  text-decoration: none;
+}
+
+/* Brand */
+
+.brand {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+
+  margin-bottom: 36px;
+}
+
+.brand-logo {
+  width: 44px;
+  height: 44px;
+
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
+  border-radius: 12px;
+
+  background: var(--kolomaso-primary);
+  color: white;
+
+  font-size: 20px;
+  font-weight: 700;
+}
+
+.brand h1 {
+  margin: 0;
+
+  color: var(--kolomaso-text);
+
+  font-size: 20px;
+  font-weight: 700;
+}
+
+.brand p {
+  margin: 3px 0 0;
+
+  color: var(--kolomaso-text-secondary);
+
+  font-size: 13px;
+}
+
+/* Welcome */
+
+.welcome {
+  margin-bottom: 28px;
+}
+
+.welcome h2 {
+  margin: 0 0 8px;
+
+  color: var(--kolomaso-text);
+
+  font-size: 29px;
+  font-weight: 700;
+
+  letter-spacing: -0.5px;
+}
+
+.welcome p {
+  margin: 0;
+
+  color: var(--kolomaso-text-secondary);
+
+  font-size: 15px;
+  line-height: 1.6;
+}
+
+/* Form */
+
+.field {
+  margin-bottom: 18px;
+}
+
+.field label {
+  display: block;
+
+  margin-bottom: 7px;
+
+  color: var(--kolomaso-text);
+
+  font-size: 14px;
+  font-weight: 600;
+}
+
+ion-input {
+  --border-color: var(--kolomaso-border);
+  --border-radius: var(--kolomaso-radius-md);
+  --background: var(--kolomaso-surface);
+
+  --color: var(--kolomaso-text);
+  --placeholder-color: var(--kolomaso-text-muted);
+}
+
+/* Error */
+
+.error-message {
+  margin: 10px 0 16px;
+
+  padding: 12px 14px;
+
+  border-radius: var(--kolomaso-radius-md);
+
+  background: #fef2f2;
+  color: var(--kolomaso-danger);
+
+  font-size: 13px;
+}
+
+/* Button */
+
+.register-button {
+  margin-top: 8px;
+
+  --background: var(--kolomaso-primary);
+  --background-hover: var(--kolomaso-primary-dark);
+  --border-radius: var(--kolomaso-radius-md);
+
+  height: 48px;
+
+  font-weight: 600;
+  text-transform: none;
+}
+
+/* Login */
+
+.login-link {
+  display: flex;
+  justify-content: center;
+  gap: 5px;
+
+  margin-top: 28px;
+
+  color: var(--kolomaso-text-secondary);
+
+  font-size: 13px;
+}
+
+.login-link a {
+  color: var(--kolomaso-primary);
+
+  font-weight: 600;
+
+  text-decoration: none;
+}
+</style>
