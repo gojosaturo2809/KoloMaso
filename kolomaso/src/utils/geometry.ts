@@ -1,59 +1,40 @@
 import type { NormalizedLandmark } from '@mediapipe/tasks-vision'
 
 export interface FaceGeometry {
-  largeurFront: number
-  largeurPommettes: number
-  largeurMachoire: number
-  hauteurVisage: number
-
-  ratioFront: number
-  ratioPommettes: number
-  ratioMachoire: number
-  ratioAllongement: number
+  allongement: number // hauteur / pommettes
+  front: number       // front / pommettes
+  machoire: number    // mâchoire / pommettes
+  menton: number      // largeur au menton / pommettes
 }
 
-function mesurerDistance(
-  pointA: NormalizedLandmark,
-  pointB: NormalizedLandmark
+function distance(
+  a: NormalizedLandmark,
+  b: NormalizedLandmark,
+  width: number,
+  height: number
 ): number {
-  return Math.sqrt(
-    Math.pow(pointA.x - pointB.x, 2) +
-    Math.pow(pointA.y - pointB.y, 2)
-  )
-}
-
-function mesurerLargeur(
-  points: NormalizedLandmark[],
-  indexGauche: number,
-  indexDroit: number
-): number {
-  return mesurerDistance(
-    points[indexGauche],
-    points[indexDroit]
-  )
+  const dx = (a.x - b.x) * width
+  const dy = (a.y - b.y) * height
+  return Math.hypot(dx, dy)
 }
 
 export function calculerGeometrieVisage(
-  points: NormalizedLandmark[]
+  p: NormalizedLandmark[],
+  width: number,
+  height: number
 ): FaceGeometry {
-  const largeurFront = mesurerLargeur(points, 103, 332)
-  const largeurPommettes = mesurerLargeur(points, 234, 454)
-  const largeurMachoire = mesurerLargeur(points, 172, 397)
+  const d = (i: number, j: number) => distance(p[i], p[j], width, height)
 
-  const hauteurVisage = mesurerDistance(
-    points[10],
-    points[152]
-  )
+  const pommettes = d(234, 454)
+  const front = d(103, 332)
+  const machoire = d(172, 397)
+  const menton = d(149, 378)
+  const hauteur = d(10, 152)
 
   return {
-    largeurFront,
-    largeurPommettes,
-    largeurMachoire,
-    hauteurVisage,
-
-    ratioFront: largeurFront / hauteurVisage,
-    ratioPommettes: largeurPommettes / hauteurVisage,
-    ratioMachoire: largeurMachoire / hauteurVisage,
-    ratioAllongement: hauteurVisage / largeurPommettes,
+    allongement: hauteur / pommettes,
+    front: front / pommettes,
+    machoire: machoire / pommettes,
+    menton: menton / pommettes,
   }
 }

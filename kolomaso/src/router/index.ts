@@ -4,7 +4,9 @@ import { auth } from '@/services/firebase'
 import LoginPage from '@/views/LoginPage.vue'
 import RegisterPage from '@/views/RegisterPage.vue'
 import TabsPage from '@/views/TabsPage.vue'
+import HomePage from '@/views/HomePage.vue'
 import CataloguePage from '@/views/CataloguePage.vue'
+import FrameDetailPage from '@/views/FrameDetailPage.vue'
 import ScanPage from '@/views/ScanPage.vue'
 import ProfilePage from '@/views/ProfilePage.vue'
 
@@ -35,7 +37,18 @@ const routes = [
 
       {
         path: 'home',
+        component: HomePage,
+      },
+
+      {
+        path: 'catalogue',
         component: CataloguePage,
+      },
+
+      {
+        path: 'frame/:id',
+        name: 'frame-detail',
+        component: FrameDetailPage,
       },
 
       {

@@ -1,5 +1,13 @@
 <template>
-  <article class="frame-card">
+  <article
+    class="frame-card"
+    role="link"
+    tabindex="0"
+    :aria-label="`Voir les détails de ${frame.name}`"
+    @click="openDetails"
+    @keydown.enter="openDetails"
+    @keydown.space.prevent="openDetails"
+  >
 
     <div class="image-container">
       <img
@@ -11,6 +19,9 @@
 
       <span class="category-badge">
         {{ categoryLabel }}
+      </span>
+      <span v-if="stronglyRecommended" class="recommendation-badge">
+        Fortement recommandée
       </span>
     </div>
 
@@ -50,10 +61,22 @@
 <script setup lang="ts">
 import type { Frame } from '@/types/frame'
 import { formatAriary } from '@/utils/format'
+import { useRoute, useRouter } from 'vue-router'
 
 const props = defineProps<{
   frame: Frame
+  stronglyRecommended?: boolean
 }>()
+const route = useRoute()
+const router = useRouter()
+
+function openDetails() {
+  return router.push({
+    name: 'frame-detail',
+    params: { id: props.frame.id },
+    query: route.query,
+  })
+}
 
 const categoryLabels: Record<string, string> = {
   vue: 'Vue',
@@ -79,62 +102,75 @@ function shapeLabel(shape: string): string {
 <style scoped>
 .frame-card {
   overflow: hidden;
-
-  background: var(--kolomaso-surface);
-
-  border: 1px solid var(--kolomaso-border);
-  border-radius: var(--kolomaso-radius-lg);
-
-  box-shadow: var(--kolomaso-shadow-sm);
-
+  cursor: pointer;
+  padding: 10px;
+  border: 1px solid rgb(28 27 24 / 4%);
+  border-radius: 22px;
+  background: var(--studio-card, #ffffff);
+  box-shadow: var(--studio-shadow-soft, 0 4px 20px -2px rgb(28 27 24 / 5%));
   transition:
     transform 0.2s ease,
     box-shadow 0.2s ease;
 }
 
+.frame-card:focus-visible {
+  outline: 2px solid #0f4c3a;
+  outline-offset: 3px;
+}
+
 .frame-card:active {
   transform: scale(0.98);
+  box-shadow: 0 2px 10px rgb(28 27 24 / 8%);
 }
 
 .image-container {
   position: relative;
-
-  aspect-ratio: 1 / 1;
-
-  background: var(--kolomaso-background);
-
+  height: 112px;
+  margin-bottom: 10px;
+  padding: 12px;
+  border-radius: 16px;
+  background: var(--studio-sand, #efece4);
   overflow: hidden;
 }
 
 .frame-image {
   width: 100%;
   height: 100%;
-
   display: block;
+  object-fit: contain;
+  transition: transform 0.3s ease;
+}
 
-  object-fit: cover;
+.frame-card:hover .frame-image {
+  transform: scale(1.05);
 }
 
 .category-badge {
   position: absolute;
-
-  top: 10px;
-  left: 10px;
-
-  padding: 5px 8px;
-
-  background: rgba(255, 255, 255, 0.92);
-
+  top: 8px;
+  left: 8px;
+  padding: 3px 8px;
   border-radius: 999px;
-
-  color: var(--kolomaso-text-secondary);
-
+  background: var(--studio-espresso, #1c1b18);
+  color: var(--studio-lime, #d9f24f);
   font-size: 10px;
   font-weight: 600;
 }
 
+.recommendation-badge {
+  position: absolute;
+  right: 7px;
+  bottom: 7px;
+  padding: 4px 7px;
+  border-radius: 999px;
+  background: var(--studio-emerald, #0f4c3a);
+  color: white;
+  font-size: 9px;
+  font-weight: 700;
+}
+
 .frame-content {
-  padding: 13px;
+  padding: 0 2px;
 }
 
 .frame-header {
@@ -146,32 +182,26 @@ function shapeLabel(shape: string): string {
 }
 
 .brand {
-  margin: 0 0 3px;
-
-  color: var(--kolomaso-text-muted);
-
+  margin: 0 0 2px;
+  color: var(--studio-taupe, #6e695f);
   font-size: 10px;
-  font-weight: 600;
-
+  font-weight: 500;
   text-transform: uppercase;
-  letter-spacing: 0.4px;
+  letter-spacing: 0.8px;
 }
 
 .frame-header h3 {
   margin: 0;
-
-  color: var(--kolomaso-text);
-
   font-size: 14px;
-  font-weight: 600;
+  font-weight: 700;
+  line-height: 1.3;
 }
 
 .price {
-  color: var(--kolomaso-primary);
-
-  font-size: 13px;
-  font-weight: 700;
-
+  color: var(--studio-espresso, #1c1b18);
+  font-family: var(--kolomaso-font-mono);
+  font-size: 12px;
+  font-weight: 600;
   white-space: nowrap;
 }
 
@@ -186,13 +216,9 @@ function shapeLabel(shape: string): string {
 
 .shape-badge {
   padding: 4px 7px;
-
   border-radius: 999px;
-
-  background: var(--kolomaso-primary-light);
-
-  color: var(--kolomaso-primary);
-
+  background: var(--studio-emerald-light, #e6f0ec);
+  color: var(--studio-emerald, #0f4c3a);
   font-size: 9px;
   font-weight: 600;
 }
@@ -202,9 +228,7 @@ function shapeLabel(shape: string): string {
   gap: 8px;
 
   margin-top: 10px;
-
-  color: var(--kolomaso-text-muted);
-
+  color: var(--studio-taupe, #6e695f);
   font-size: 10px;
 }
 

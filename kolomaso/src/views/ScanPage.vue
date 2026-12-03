@@ -1,71 +1,57 @@
 <template>
   <ion-page>
-    <ion-header class="ion-no-border">
-      <ion-toolbar>
-        <ion-title>Scanner</ion-title>
-      </ion-toolbar>
-    </ion-header>
-
     <ion-content>
       <div class="page">
-        <h1>Analyse de votre visage</h1>
-        <p>
-          Prenez une photo ou choisissez une image pour détecter les points
-          caractéristiques de votre visage.
-        </p>
+        <header class="page-header">
+          <p>Précision Optique</p>
+          <h1>Analyse Morphologique</h1>
+        </header>
+        <p>Prenez une photo ou choisissez une image pour détecter les points caractéristiques de votre visage.</p>
 
-        <ion-button
-          expand="block"
-          :disabled="isCameraLoading || isAnalyzing"
-          @click="handleTakePhoto"
-        >
+        <ion-button class="primary-action" expand="block" :disabled="isCameraLoading || isAnalyzing" @click="handleTakePhoto">
           Prendre une photo
         </ion-button>
 
-        <ion-button
-          expand="block"
-          fill="outline"
-          :disabled="isCameraLoading || isAnalyzing"
-          @click="handlePickImage"
-        >
+        <ion-button class="secondary-action" expand="block" fill="outline" :disabled="isCameraLoading || isAnalyzing" @click="handlePickImage">
           Choisir depuis la galerie
         </ion-button>
 
         <ion-spinner v-if="isCameraLoading || isAnalyzing" />
 
         <div v-if="imageUrl" class="preview">
-          <img
-            ref="imageElement"
-            :src="imageUrl"
-            alt="Aperçu de la photo à analyser"
-            @load="imageLoaded = true"
-          />
+          <img ref="imageElement" :src="imageUrl" alt="Aperçu de la photo à analyser" @load="imageLoaded = true" />
 
-          <ion-button
-            expand="block"
-            :disabled="!imageLoaded || isAnalyzing"
-            @click="analyzeFace"
-          >
+          <ion-button class="primary-action" expand="block" :disabled="!imageLoaded || isAnalyzing" @click="analyzeFace">
             {{ isAnalyzing ? 'Analyse en cours...' : 'Analyser mon visage' }}
           </ion-button>
 
-          <ion-button
-            expand="block"
-            fill="clear"
-            color="medium"
-            :disabled="isAnalyzing"
-            @click="clearSelection"
-          >
+          <ion-button class="clear-action" expand="block" fill="clear" color="medium" :disabled="isAnalyzing" @click="clearSelection">
             Supprimer la photo
           </ion-button>
         </div>
 
-        <ion-card v-if="analysisResult">
-          <ion-card-header>
-            <ion-card-title>Résultat de l'analyse</ion-card-title>
-          </ion-card-header>
-          <ion-card-content>{{ analysisResult }}</ion-card-content>
-        </ion-card>
+        <ion-card v-if="formes.length" class="analysis-card">
+  <ion-card-header>
+    <ion-card-title>Résultat de l'analyse</ion-card-title>
+  </ion-card-header>
+  <ion-card-content>
+    <p v-for="f in formes" :key="f.shape">
+      <strong>{{ faceShapeLabels[f.shape] }}</strong> : {{ f.pourcentage }} %
+    </p>
+
+    <h3>Montures recommandées</h3>
+    <ion-chip v-for="m in montures" :key="m" color="primary">
+      {{ frameShapeLabels[m] }}
+    </ion-chip>
+    <ion-button expand="block" @click="openRecommendedFrames">
+      Voir les montures recommandées
+    </ion-button>
+  </ion-card-content>
+</ion-card>
+
+<ion-text v-if="message" color="medium">
+  <p>{{ message }}</p>
+</ion-text>
 
         <ion-text v-if="cameraError" color="danger">
           <p>{{ cameraError }}</p>
@@ -79,7 +65,8 @@
 </template>
 
 <script setup lang="ts">
-import { nextTick, onUnmounted, ref } from 'vue'
+import { nextTick, onUnmounted, ref, watch } from 'vue';
+import { useRouter } from 'vue-router';
 import {
   IonButton,
   IonCard,
@@ -87,15 +74,17 @@ import {
   IonCardHeader,
   IonCardTitle,
   IonContent,
-  IonHeader,
   IonPage,
   IonSpinner,
   IonText,
-  IonTitle,
-  IonToolbar,
-} from '@ionic/vue'
-import { useCamera } from '@/composables/useCamera'
-import { useFaceLandmarks } from '@/composables/useFaceLandmarks'
+  IonChip,
+} from '@ionic/vue';
+import { useCamera } from '@/composables/useCamera';
+import { useFaceLandmarks } from '@/composables/useFaceLandmarks';
+import type { FaceShape } from '@/types/user';
+import type { FormeScore } from '@/utils/faceShape';
+import { recommanderMontures } from '@/utils/recommendations';
+import type { FrameShape } from '@/types/frame';
 
 const {
   imageUrl,
@@ -104,147 +93,252 @@ const {
   takePhoto,
   pickFromGallery,
   clearPhoto,
-} = useCamera()
+} = useCamera();
 
-const {
-  error: faceError,
-  initialize,
-  detectFace,
-  analyserVisage,
-  close,
-} = useFaceLandmarks()
-const imageElement = ref<HTMLImageElement | null>(null)
-const imageLoaded = ref(false)
-const isAnalyzing = ref(false)
-const analysisResult = ref<string | null>(null)
+const { error: faceError, initialize, detectFace, analyserVisage, close } = useFaceLandmarks();
+const router = useRouter();
+const imageElement = ref<HTMLImageElement | null>(null);
+const imageLoaded = ref(false);
+const isAnalyzing = ref(false);
+
+const formes = ref<FormeScore[]>([]);
+const montures = ref<FrameShape[]>([]);
+const message = ref<string | null>(null);
+const faceShapeLabels: Record<FaceShape, string> = {
+  ovale: 'Ovale',
+  rond: 'Ronde',
+  carre: 'Carrée',
+  coeur: 'Cœur',
+};
+const frameShapeLabels: Record<FrameShape, string> = {
+  ronde: 'Ronde',
+  carree: 'Carrée',
+  aviateur: 'Aviateur',
+  papillon: 'Papillon',
+  rectangulaire: 'Rectangulaire',
+};
+
+function openRecommendedFrames() {
+  return router.push({
+    path: '/tabs/catalogue',
+    query: {
+      montures: montures.value,
+      visages: formes.value.map(({ shape, pourcentage }) => `${shape}:${pourcentage}`),
+    },
+  });
+}
 
 async function handleTakePhoto() {
-  const photo = await takePhoto()
-  if (photo) resetAnalysis()
+  const photo = await takePhoto();
+  if (photo) resetAnalysis();
 }
 
 async function handlePickImage() {
-  const photo = await pickFromGallery()
-  if (photo) resetAnalysis()
+  const photo = await pickFromGallery();
+  if (photo) resetAnalysis();
 }
 
 function resetAnalysis() {
   imageLoaded.value = false
-  analysisResult.value = null
+  formes.value = []
+  montures.value = []
+  message.value = null
 }
 
+watch(imageUrl, resetAnalysis)
+
 async function analyzeFace() {
-  if (!imageElement.value) return
+  const img = imageElement.value
+  if (!img) return
 
   isAnalyzing.value = true
-  analysisResult.value = null
+  formes.value = []
+  montures.value = []
+  message.value = null
 
   try {
     await initialize()
 
-    const result = detectFace(imageElement.value)
+    const result = await detectFace(img)
 
     if (!result || result.faceLandmarks.length === 0) {
-      analysisResult.value =
-        'Aucun visage détecté. Essayez avec une autre photo.'
+      message.value = 'Aucun visage détecté. Essayez avec une autre photo.'
       return
     }
 
-    console.log(
-      'Résultat MediaPipe :',
-      result
-    )
-
-    console.log(
-      'Nombre de visages :',
-      result.faceLandmarks.length
-    )
-
-    console.log(
-      'Nombre de points :',
-      result.faceLandmarks[0].length
-    )
-
-    const resultatForme = analyserVisage()
+    const resultatForme = analyserVisage(img.naturalWidth, img.naturalHeight)
 
     if (!resultatForme) {
-      analysisResult.value =
-        'Impossible de déterminer la forme du visage.'
+      message.value = 'Impossible de déterminer la forme du visage.'
       return
     }
 
-    const confiance = Math.round(
-      resultatForme.confidence * 100
-    )
-
-    analysisResult.value =
-      `Forme du visage : ${resultatForme.shape} — ${confiance} %`
-
-    console.log(
-      'Résultat de la forme :',
-      resultatForme
-    )
-
+    formes.value = resultatForme.top2
+    montures.value = recommanderMontures(resultatForme.top2)
   } catch (error) {
-    console.error(
-      "Erreur pendant l'analyse du visage :",
-      error
-    )
-
-    analysisResult.value =
-      "Une erreur est survenue pendant l'analyse."
+    console.error("Erreur pendant l'analyse du visage :", error)
+    message.value = "Une erreur est survenue pendant l'analyse."
   } finally {
     isAnalyzing.value = false
   }
 }
 async function clearSelection() {
-  clearPhoto()
-  resetAnalysis()
-  await nextTick()
+  clearPhoto();
+  resetAnalysis();
+  await nextTick();
 }
 
-onUnmounted(close)
+onUnmounted(close);
 </script>
 
 <style scoped>
+ion-content {
+  --background: #f6f3ec;
+}
+
+ion-toolbar {
+  --background: #f6f3ec;
+}
+
 .page {
-  max-width: 500px;
+  max-width: 460px;
   margin: 0 auto;
-  padding: 32px 24px;
+  padding: 18px 20px 108px;
+}
+
+.page-header {
+  margin-bottom: 12px;
   text-align: center;
 }
 
-h1 {
-  margin: 0 0 12px;
-  color: var(--kolomaso-text);
-  font-size: 24px;
+.page-header p {
+  margin: 0 0 4px;
+  color: #0f4c3a;
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 1.5px;
+  text-transform: uppercase;
+}
+
+.page-header h1 {
+  margin: 0;
+  color: #1c1b18;
+  font-size: 16px;
+  font-weight: 700;
 }
 
 .page > p {
-  margin: 0 auto 24px;
-  max-width: 360px;
-  color: var(--kolomaso-text-secondary);
-  line-height: 1.6;
+  max-width: 340px;
+  margin: 0 auto 18px;
+  color: #6e695f;
+  font-size: 12px;
+  line-height: 1.5;
+  text-align: center;
+}
+
+.page > .primary-action,
+.page > .secondary-action {
+  height: 46px;
+  margin: 8px 0 0;
+  font-size: 12px;
+  font-weight: 600;
+  text-transform: none;
+  --border-radius: 999px;
+}
+
+.primary-action {
+  --background: #d9f24f;
+  --background-hover: #cbe638;
+  --color: #1c1b18;
+}
+
+.secondary-action {
+  --border-color: rgb(28 27 24 / 15%);
+  --color: #1c1b18;
+}
+
+ion-spinner {
+  display: block;
+  margin: 20px auto;
+  color: #0f4c3a;
 }
 
 .preview {
-  margin-top: 24px;
+  margin-top: 18px;
+  padding: 8px;
+  overflow: hidden;
+  border: 1px solid rgb(28 27 24 / 8%);
+  border-radius: 28px;
+  background: #231f1c;
+  box-shadow: 0 10px 30px rgb(28 27 24 / 12%);
 }
 
 .preview img {
   width: 100%;
-  max-height: 400px;
-  margin-bottom: 12px;
-  border-radius: 12px;
+  height: 310px;
+  margin-bottom: 2px;
+  border-radius: 22px;
   object-fit: contain;
 }
 
-ion-button {
-  margin-top: 12px;
+.preview .primary-action {
+  margin-top: 8px;
 }
 
-ion-card {
-  margin-top: 24px;
-  text-align: left;
+.preview .clear-action {
+  --color: rgb(255 255 255 / 75%);
+  height: 38px;
+  margin: 2px 0 0;
+  font-size: 11px;
+  text-transform: none;
+}
+
+.analysis-card {
+  margin: 18px 0 0;
+  padding: 2px;
+  border: 1px solid rgb(28 27 24 / 5%);
+  border-radius: 24px;
+  background: white;
+  box-shadow: 0 4px 20px -2px rgb(28 27 24 / 5%);
+}
+
+.analysis-card ion-card-title {
+  color: #1c1b18;
+  font-size: 16px;
+}
+
+.analysis-card ion-card-content {
+  color: #6e695f;
+  font-size: 12px;
+  line-height: 1.55;
+}
+
+.analysis-card h3 {
+  margin: 18px 0 8px;
+  color: #1c1b18;
+  font-size: 13px;
+}
+
+.analysis-card ion-chip {
+  --background: #e6f0ec;
+  --color: #0f4c3a;
+  font-size: 11px;
+}
+
+.analysis-card ion-button {
+  --background: #1c1b18;
+  --background-hover: #2b2520;
+  --border-radius: 999px;
+  --color: white;
+  height: 44px;
+  margin-top: 14px;
+  font-size: 12px;
+  font-weight: 600;
+  text-transform: none;
+}
+
+.page ion-text p {
+  margin: 12px 0 0;
+  font-size: 12px;
 }
 </style>
