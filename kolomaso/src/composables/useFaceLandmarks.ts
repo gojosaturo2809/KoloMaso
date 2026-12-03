@@ -1,9 +1,8 @@
 import { ref } from 'vue';
-import {
-  FaceLandmarker,
-  FilesetResolver,
-  type FaceLandmarkerResult,
-} from '@mediapipe/tasks-vision';
+import { FaceLandmarker, FilesetResolver, type FaceLandmarkerResult } from '@mediapipe/tasks-vision';
+
+import { calculerGeometrieVisage } from '@/utils/geometry';
+import { classerFormeVisage } from '@/utils/faceShape';
 
 export function useFaceLandmarks() {
   let faceLandmarker: FaceLandmarker | null = null;
@@ -11,6 +10,7 @@ export function useFaceLandmarks() {
   const isLoading = ref(false);
   const isInitialized = ref(false);
   const error = ref<string | null>(null);
+
   const landmarks = ref<FaceLandmarkerResult['faceLandmarks']>([]);
 
   // 1. Charger le modèle MediaPipe
@@ -21,9 +21,7 @@ export function useFaceLandmarks() {
     error.value = null;
 
     try {
-      const vision = await FilesetResolver.forVisionTasks(
-        '/mediapipe/wasm'
-      );
+      const vision = await FilesetResolver.forVisionTasks('/mediapipe/wasm');
 
       faceLandmarker = await FaceLandmarker.createFromOptions(vision, {
         baseOptions: {
@@ -36,7 +34,9 @@ export function useFaceLandmarks() {
       isInitialized.value = true;
     } catch (err) {
       error.value = 'Impossible de charger le modèle facial.';
+
       console.error('Erreur MediaPipe :', err);
+
       throw err;
     } finally {
       isLoading.value = false;
@@ -44,26 +44,27 @@ export function useFaceLandmarks() {
   }
 
   // 2. Détecter les points du visage
-  function detectFace(
-    image: HTMLImageElement | HTMLVideoElement | HTMLCanvasElement
-  ): FaceLandmarkerResult | null {
+  async function detectFace(
+    image: HTMLImageElement | HTMLVideoElement | HTMLCanvasElement,
+  ): Promise<FaceLandmarkerResult | null> {
     if (!faceLandmarker) {
       error.value = 'Le modèle facial n’est pas initialisé.';
       return null;
     }
 
     try {
-      const result = faceLandmarker.detect(image);
+      if (image instanceof HTMLImageElement) await image.decode();
 
-      landmarks.value = result.faceLandmarks;
+      const resultat = faceLandmarker.detect(image);
+      landmarks.value = resultat.faceLandmarks;
 
-      if (result.faceLandmarks.length === 0) {
+      if (resultat.faceLandmarks.length === 0) {
         error.value = 'Aucun visage détecté.';
-        return result;
+        return resultat;
       }
 
       error.value = null;
-      return result;
+      return resultat;
     } catch (err) {
       error.value = 'Erreur pendant la détection du visage.';
       console.error('Erreur détection :', err);
@@ -71,12 +72,36 @@ export function useFaceLandmarks() {
     }
   }
 
-  // 3. Libérer les ressources
+  // 3. Analyser la forme du visage
+  function analyserVisage(width: number, height: number) {
+    if (landmarks.value.length === 0) {
+      error.value = 'Aucun visage détecté.';
+      return null;
+    }
+
+    const points = landmarks.value[0];
+
+    const geometrie = calculerGeometrieVisage(points, width, height);
+
+    const resultat = classerFormeVisage(geometrie);
+
+    console.log('Géométrie du visage :', geometrie);
+
+    console.log('Forme détectée :', resultat.shape);
+
+    console.log('Confiance :', resultat.confidence);
+
+    return resultat;
+  }
+
+  // 4. Libérer les ressources
   function close() {
     faceLandmarker?.close();
+
     faceLandmarker = null;
 
     landmarks.value = [];
+
     isInitialized.value = false;
   }
 
@@ -87,6 +112,7 @@ export function useFaceLandmarks() {
     error,
     initialize,
     detectFace,
+    analyserVisage,
     close,
   };
 }

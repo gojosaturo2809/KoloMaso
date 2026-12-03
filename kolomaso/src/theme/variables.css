@@ -2,36 +2,53 @@
 http://ionicframework.com/docs/theming/ */
 
 :root {
+  --kolomaso-font-sans: 'Plus Jakarta Sans', sans-serif;
+  --kolomaso-font-serif: 'Instrument Serif', Georgia, serif;
+  --kolomaso-font-mono: 'JetBrains Mono', monospace;
+
+  --ion-background-color: #f6f3ec;
+  --ion-text-color: #1c1b18;
+  --ion-color-primary: #0f4c3a;
+  --ion-color-primary-rgb: 15, 76, 58;
+  --ion-color-primary-contrast: #ffffff;
+  --ion-color-primary-contrast-rgb: 255, 255, 255;
+  --ion-color-primary-shade: #0d4333;
+  --ion-color-primary-tint: #27604e;
+
   /* Couleurs principales */
-  --kolomaso-primary: #2563eb;
-  --kolomaso-primary-dark: #1d4ed8;
-  --kolomaso-primary-light: #eff6ff;
+  --kolomaso-primary: #0f4c3a;
+  --kolomaso-primary-dark: #0b3b2d;
+  --kolomaso-primary-light: #e6f0ec;
 
   /* Arrière-plans */
-  --kolomaso-background: #f8fafc;
+  --kolomaso-background: #f6f3ec;
   --kolomaso-surface: #ffffff;
 
   /* Texte */
-  --kolomaso-text: #0f172a;
-  --kolomaso-text-secondary: #64748b;
-  --kolomaso-text-muted: #94a3b8;
+  --kolomaso-text: #1c1b18;
+  --kolomaso-text-secondary: #6e695f;
+  --kolomaso-text-muted: #8d877d;
 
   /* Bordures */
-  --kolomaso-border: #e2e8f0;
+  --kolomaso-border: #e7e2d9;
 
   /* États */
-  --kolomaso-success: #16a34a;
-  --kolomaso-warning: #d97706;
-  --kolomaso-danger: #dc2626;
+  --kolomaso-success: #0f4c3a;
+  --kolomaso-warning: #b7791f;
+  --kolomaso-danger: #b42318;
 
   /* Design */
-  --kolomaso-radius-sm: 8px;
-  --kolomaso-radius-md: 12px;
-  --kolomaso-radius-lg: 18px;
+  --kolomaso-radius-sm: 10px;
+  --kolomaso-radius-md: 16px;
+  --kolomaso-radius-lg: 24px;
 
   --kolomaso-shadow-sm:
-    0 1px 3px rgba(15, 23, 42, 0.08);
+    0 4px 20px -2px rgba(28, 27, 24, 0.05);
 
   --kolomaso-shadow-md:
-    0 10px 30px rgba(15, 23, 42, 0.08);
+    0 14px 32px -6px rgba(28, 27, 24, 0.18);
+}
+
+body {
+  font-family: var(--kolomaso-font-sans);
 }

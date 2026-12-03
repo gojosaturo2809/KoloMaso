@@ -8,21 +8,21 @@
           <!-- Logo / identité -->
           <div class="brand">
             <div class="brand-logo">
-              K
+              O
             </div>
 
             <div>
-              <h1>Kolomaso</h1>
+              <h1>OptiMada</h1>
               <p>Votre vision, votre style.</p>
             </div>
           </div>
 
           <!-- Introduction -->
           <div class="welcome">
-            <h2>Bienvenue</h2>
+            <h2>Voir net.<br />Rester soi.</h2>
             <p>
-              Connectez-vous pour découvrir les montures
-              adaptées à votre visage.
+              Essayez nos montures chez vous et découvrez celles qui
+              correspondent à votre style et à votre visage.
             </p>
           </div>
 
@@ -190,150 +190,147 @@ function getFirebaseErrorMessage(error: any): string {
 
 <style scoped>
 .login-page {
-  min-height: 100%;
-  background: var(--kolomaso-background);
+  position: relative;
+  isolation: isolate;
+  min-height: 100dvh;
+  overflow: auto;
+  background:
+    linear-gradient(180deg, rgb(24 21 18 / 35%) 0%, rgb(24 21 18 / 46%) 42%, #181512 100%),
+    url('https://images.unsplash.com/photo-1534528741775-53994a69daeb?auto=format&fit=crop&w=900&q=85')
+      center 32% / cover no-repeat,
+    #2a231e;
   display: flex;
   justify-content: center;
-  padding: 32px 20px;
+  padding: 52px 24px 28px;
+}
+
+ion-content {
+  --background: #2a231e;
 }
 
 .login-container {
   width: 100%;
-  max-width: 420px;
-  padding-top: 32px;
+  max-width: 402px;
+  min-height: calc(100dvh - 80px);
+  display: flex;
+  flex-direction: column;
 }
-
-/* Brand */
 
 .brand {
   display: flex;
   align-items: center;
   gap: 12px;
-  margin-bottom: 48px;
+  margin-bottom: auto;
+  padding-bottom: 48px;
 }
 
 .brand-logo {
-  width: 44px;
-  height: 44px;
-
+  width: 42px;
+  height: 42px;
   display: flex;
   align-items: center;
   justify-content: center;
-
-  border-radius: 12px;
-
-  background: var(--kolomaso-primary);
-  color: white;
-
-  font-size: 20px;
-  font-weight: 700;
+  border: 1px solid rgb(255 255 255 / 28%);
+  border-radius: 14px;
+  background: #d9f24f;
+  color: #1c1b18;
+  font-size: 19px;
+  font-weight: 800;
 }
 
 .brand h1 {
   margin: 0;
-  color: var(--kolomaso-text);
-  font-size: 20px;
-  font-weight: 700;
-}
-
-.brand p {
-  margin: 3px 0 0;
-  color: var(--kolomaso-text-secondary);
-  font-size: 13px;
-}
-
-/* Welcome */
-
-.welcome {
-  margin-bottom: 28px;
-}
-
-.welcome h2 {
-  margin: 0 0 8px;
-
-  color: var(--kolomaso-text);
-
-  font-size: 30px;
+  color: white;
+  font-size: 21px;
   font-weight: 700;
   letter-spacing: -0.5px;
 }
 
-.welcome p {
-  margin: 0;
-
-  color: var(--kolomaso-text-secondary);
-
-  font-size: 15px;
-  line-height: 1.6;
+.brand p {
+  margin: 3px 0 0;
+  color: rgb(255 255 255 / 72%);
+  font-size: 12px;
 }
 
-/* Form */
+.welcome {
+  margin-bottom: 22px;
+}
+
+.welcome h2 {
+  margin: 0 0 9px;
+  color: white;
+  font-family: var(--kolomaso-font-serif);
+  font-size: clamp(38px, 11vw, 46px);
+  font-weight: 400;
+  letter-spacing: -1.2px;
+  line-height: 0.98;
+}
+
+.welcome p {
+  max-width: 320px;
+  margin: 0;
+  color: rgb(255 255 255 / 78%);
+  font-size: 13px;
+  line-height: 1.55;
+}
+
+form {
+  padding: 18px;
+  border: 1px solid rgb(255 255 255 / 12%);
+  border-radius: 22px;
+  background: rgb(24 21 18 / 42%);
+  backdrop-filter: blur(14px);
+}
 
 .field {
-  margin-bottom: 18px;
+  margin-bottom: 14px;
 }
 
 .field label {
   display: block;
-
-  margin-bottom: 7px;
-
-  color: var(--kolomaso-text);
-
-  font-size: 14px;
+  margin-bottom: 6px;
+  color: rgb(255 255 255 / 88%);
+  font-size: 12px;
   font-weight: 600;
 }
 
 ion-input {
-  --border-color: var(--kolomaso-border);
-  --border-radius: var(--kolomaso-radius-md);
-  --background: var(--kolomaso-surface);
-  --color: var(--kolomaso-text);
-  --placeholder-color: var(--kolomaso-text-muted);
+  --border-color: rgb(255 255 255 / 24%);
+  --border-radius: 14px;
+  --background: rgb(255 255 255 / 10%);
+  --color: #ffffff;
+  --placeholder-color: rgb(255 255 255 / 54%);
 }
 
-/* Button */
-
 .login-button {
-  margin-top: 8px;
-
-  --background: var(--kolomaso-primary);
-  --background-hover: var(--kolomaso-primary-dark);
-  --border-radius: var(--kolomaso-radius-md);
-
+  margin-top: 6px;
+  --background: #d9f24f;
+  --background-hover: #cbe638;
+  --background-activated: #cbe638;
+  --border-radius: 999px;
+  --color: #1c1b18;
   height: 48px;
-
-  font-weight: 600;
+  font-weight: 700;
   text-transform: none;
 }
 
-/* Error */
-
 .error-message {
   margin: 10px 0;
-
   padding: 12px 14px;
-
-  border-radius: var(--kolomaso-radius-md);
-
-  background: #fef2f2;
-  color: var(--kolomaso-danger);
-
+  border: 1px solid rgb(255 255 255 / 18%);
+  border-radius: 14px;
+  background: rgb(180 35 24 / 22%);
+  color: #fff1ed;
   font-size: 13px;
 }
-
-/* Separator */
 
 .separator {
   display: flex;
   align-items: center;
   gap: 12px;
-
-  margin: 28px 0;
-
-  color: var(--kolomaso-text-muted);
-
-  font-size: 13px;
+  margin: 18px 0;
+  color: rgb(255 255 255 / 60%);
+  font-size: 12px;
 }
 
 .separator::before,
@@ -341,43 +338,55 @@ ion-input {
   content: '';
   flex: 1;
   height: 1px;
-  background: var(--kolomaso-border);
+  background: rgb(255 255 255 / 22%);
 }
 
 .separator span {
   padding: 0 4px;
 }
 
-/* Google */
-
 .google-button {
-  --border-color: var(--kolomaso-border);
-  --border-radius: var(--kolomaso-radius-md);
-
+  --border-color: rgb(255 255 255 / 30%);
+  --border-radius: 999px;
+  --background: rgb(255 255 255 / 10%);
+  --background-hover: rgb(255 255 255 / 18%);
+  --color: #ffffff;
   height: 48px;
-
-  color: var(--kolomaso-text);
-
   font-weight: 600;
   text-transform: none;
 }
 
-/* Register */
-
 .register-link {
   display: flex;
+  flex-wrap: wrap;
   justify-content: center;
   gap: 5px;
-
-  margin-top: 28px;
-
-  font-size: 13px;
-  color: var(--kolomaso-text-secondary);
+  margin-top: 20px;
+  color: rgb(255 255 255 / 72%);
+  font-size: 12px;
 }
 
 .register-link a {
-  color: var(--kolomaso-primary);
-  font-weight: 600;
+  color: #d9f24f;
+  font-weight: 700;
   text-decoration: none;
+}
+
+@media (max-height: 720px) {
+  .login-page {
+    padding-top: 28px;
+  }
+
+  .brand {
+    padding-bottom: 24px;
+  }
+
+  .welcome h2 {
+    font-size: 36px;
+  }
+
+  form {
+    padding: 14px;
+  }
 }
 </style>
