@@ -113,6 +113,7 @@ import {
 } from '@ionic/vue'
 
 import { useAuth } from '@/composables/useAuth'
+import { getUserLandingRoute } from '@/services/users'
 
 const router = useRouter()
 
@@ -136,11 +137,7 @@ async function handleLogin() {
       password.value
     )
 
-  console.log('Connexion réussie')
-  console.log('UID :', loggedUser.uid)
-  console.log('Email :', loggedUser.email)
-
-    await router.push('/tabs/home')
+    await router.replace(await getUserLandingRoute(loggedUser))
 
   } catch (error: any) {
     errorMessage.value = getFirebaseErrorMessage(error)
@@ -154,9 +151,8 @@ async function handleGoogleLogin() {
   loading.value = true
 
   try {
-    await loginWithGoogle()
-
-    await router.push('/tabs/home')
+    const loggedUser = await loginWithGoogle()
+    await router.replace(await getUserLandingRoute(loggedUser))
 
   } catch (error: any) {
     errorMessage.value = getFirebaseErrorMessage(error)

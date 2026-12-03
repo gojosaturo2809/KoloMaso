@@ -93,7 +93,10 @@
               </article>
             </section>
 
-            <ion-button expand="block" class="catalogue-button" @click="showSimilarFrames">
+            <ion-button expand="block" class="quote-button" @click="requestQuote">
+              Demander un devis
+            </ion-button>
+            <ion-button expand="block" fill="clear" class="catalogue-button" @click="showSimilarFrames">
               Voir les montures similaires
             </ion-button>
           </div>
@@ -215,6 +218,12 @@ function showSimilarFrames() {
     path: '/tabs/catalogue',
     query: { category: frame.value.category },
   })
+}
+
+function requestQuote() {
+  if (!frame.value) return
+
+  return router.push(`/tabs/quote-request/${frame.value.id}`)
 }
 
 watch(frameId, id => {
@@ -487,6 +496,15 @@ ion-content {
 }
 
 .catalogue-button {
+  margin-top: 18px;
+  --color: #6e695f;
+  --border-radius: 999px;
+  font-size: 12px;
+  font-weight: 600;
+  text-transform: none;
+}
+
+.quote-button {
   margin-top: 18px;
   --background: #1c1b18;
   --background-hover: #2b2520;

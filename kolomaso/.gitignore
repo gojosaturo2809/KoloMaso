@@ -27,6 +27,9 @@ npm-debug.log*
 /coverage
 /dist
 /node_modules
+/functions/node_modules
+/functions/lib
+/functions/accountKey.json
 /platforms
 /plugins
 /www

@@ -142,7 +142,7 @@ import { useAuth } from '@/composables/useAuth'
 
 const router = useRouter()
 
-const { register } = useAuth()
+const { register, logout } = useAuth()
 
 const displayName = ref('')
 const email = ref('')
@@ -176,7 +176,8 @@ async function handleRegister() {
       displayName.value
     )
 
-    await router.push('/tabs/home')
+    await logout()
+    await router.replace('/login')
 
   } catch (error: any) {
     errorMessage.value =
