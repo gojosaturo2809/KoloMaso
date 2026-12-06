@@ -62,7 +62,7 @@
             <ion-button
               type="submit"
               expand="block"
-              :disabled="loading"
+              :disabled="loading || !isOnline"
               class="login-button"
             >
               {{ loading ? 'Connexion...' : 'Se connecter' }}
@@ -81,7 +81,7 @@
             fill="outline"
             class="google-button"
             @click="handleGoogleLogin"
-            :disabled="loading"
+            :disabled="loading || !isOnline"
           >
             Continuer avec Google
           </ion-button>
@@ -113,8 +113,12 @@ import {
 } from '@ionic/vue'
 
 import { useAuth } from '@/composables/useAuth'
+import { useOnlineStatus } from '@/composables/useOnlineStatus'
+import { getUserLandingRoute } from '@/services/users'
+import { isValidEmail } from '@/utils/validation'
 
 const router = useRouter()
+const { isOnline } = useOnlineStatus()
 
 const {
   login,
@@ -128,21 +132,25 @@ const errorMessage = ref('')
 
 async function handleLogin() {
   errorMessage.value = ''
+  if (!isValidEmail(email.value) || !password.value) {
+    errorMessage.value = 'Saisissez une adresse e-mail valide et votre mot de passe.'
+    return
+  }
+  if (!isOnline.value) {
+    errorMessage.value = 'Une connexion Internet est nécessaire pour vous connecter.'
+    return
+  }
   loading.value = true
 
   try {
     const loggedUser = await login(
-      email.value,
+      email.value.trim(),
       password.value
     )
 
-  console.log('Connexion réussie')
-  console.log('UID :', loggedUser.uid)
-  console.log('Email :', loggedUser.email)
+    await router.replace(await getUserLandingRoute(loggedUser))
 
-    await router.push('/tabs/home')
-
-  } catch (error: any) {
+  } catch (error: unknown) {
     errorMessage.value = getFirebaseErrorMessage(error)
   } finally {
     loading.value = false
@@ -151,22 +159,31 @@ async function handleLogin() {
 
 async function handleGoogleLogin() {
   errorMessage.value = ''
+  if (!isOnline.value) {
+    errorMessage.value = 'Une connexion Internet est nécessaire pour vous connecter.'
+    return
+  }
   loading.value = true
 
   try {
-    await loginWithGoogle()
+    const loggedUser = await loginWithGoogle()
+    await router.replace(await getUserLandingRoute(loggedUser))
 
-    await router.push('/tabs/home')
-
-  } catch (error: any) {
+  } catch (error: unknown) {
     errorMessage.value = getFirebaseErrorMessage(error)
   } finally {
     loading.value = false
   }
 }
 
-function getFirebaseErrorMessage(error: any): string {
-  switch (error?.code) {
+function getFirebaseErrorMessage(error: unknown): string {
+  const code = typeof error === 'object' && error !== null && 'code' in error
+    ? error.code
+    : undefined
+  switch (code) {
+    case 'auth/network-request-failed':
+      return 'Connexion impossible. Vérifiez votre accès à Internet.'
+
     case 'auth/invalid-credential':
       return 'E-mail ou mot de passe incorrect.'
 

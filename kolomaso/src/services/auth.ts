@@ -10,11 +10,13 @@ import {
 
 import {
   doc,
+  getDoc,
   setDoc,
   serverTimestamp,
 } from 'firebase/firestore'
 
 import { auth, db } from './firebase'
+import { unregisterPushDevice } from './pushNotifications'
 
 export async function register(
   email: string,
@@ -62,24 +64,39 @@ export async function loginWithGoogle(): Promise<User> {
 
   const result = await signInWithPopup(auth, provider)
   const user = result.user
+  const userReference = doc(db, 'users', user.uid)
+  const profileSnapshot = await getDoc(userReference)
 
-  await setDoc(
-    doc(db, 'users', user.uid),
-    {
+  if (!profileSnapshot.exists()) {
+    await setDoc(userReference, {
       uid: user.uid,
       email: user.email,
       displayName: user.displayName ?? '',
       role: 'client',
       createdAt: serverTimestamp(),
-    },
-    {
-      merge: true,
+    })
+  } else {
+    const profileUpdate: { email?: string; displayName?: string } = {}
+    if (user.email) {
+      profileUpdate.email = user.email
     }
-  )
+    if (
+      profileSnapshot.get('role') !== 'optician'
+      && user.displayName
+    ) {
+      profileUpdate.displayName = user.displayName
+    }
+
+    if (Object.keys(profileUpdate).length) {
+      await setDoc(userReference, profileUpdate, { merge: true })
+    }
+  }
 
   return user
 }
 
 export async function logout(): Promise<void> {
+  await unregisterPushDevice()
   await signOut(auth)
 }
+
