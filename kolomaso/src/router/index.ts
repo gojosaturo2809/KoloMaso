@@ -7,9 +7,11 @@ import TabsPage from '@/views/TabsPage.vue'
 import HomePage from '@/views/HomePage.vue'
 import CataloguePage from '@/views/CataloguePage.vue'
 import FrameDetailPage from '@/views/FrameDetailPage.vue'
-import QuoteRequestPage from '@/views/QuoteRequestPage.vue'
-import QuoteRequestsPage from '@/views/QuoteRequestsPage.vue'
-import OpticianQuotesPage from '@/views/OpticianQuotesPage.vue'
+import QuoteRequestPage from '@/views/client/QuoteRequestPage.vue'
+import QuotesPage from '@/views/client/QuotesPage.vue'
+import PartnerQuotesPage from '@/views/optician/PartnerQuotesPage.vue'
+import PickupScanPage from '@/views/optician/PickupScanPage.vue'
+import InvoicePage from '@/views/InvoicePage.vue'
 import ScanPage from '@/views/ScanPage.vue'
 import ProfilePage from '@/views/ProfilePage.vue'
 import { getAppUser, getUserLandingRoute } from '@/services/users'
@@ -39,7 +41,24 @@ const routes = [
 
   {
     path: '/optician/quotes',
-    component: OpticianQuotesPage,
+    component: PartnerQuotesPage,
+    meta: {
+      requiresAuth: true,
+      requiresOptician: true,
+    },
+  },
+  {
+    path: '/optician/pickup',
+    component: PickupScanPage,
+    meta: {
+      requiresAuth: true,
+      requiresOptician: true,
+    },
+  },
+  {
+    path: '/optician/invoice/:invoiceId',
+    name: 'optician-invoice',
+    component: InvoicePage,
     meta: {
       requiresAuth: true,
       requiresOptician: true,
@@ -78,7 +97,12 @@ const routes = [
 
       {
         path: 'quotes',
-        component: QuoteRequestsPage,
+        component: QuotesPage,
+      },
+      {
+        path: 'invoice/:invoiceId',
+        name: 'client-invoice',
+        component: InvoicePage,
       },
 
       {

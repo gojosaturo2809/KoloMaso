@@ -3,6 +3,27 @@ export interface EncodedFile {
   contentType: string
 }
 
+const MIME_TYPES_BY_EXTENSION: Record<string, string> = {
+  bmp: 'image/bmp',
+  gif: 'image/gif',
+  heic: 'image/heic',
+  jpeg: 'image/jpeg',
+  jpg: 'image/jpeg',
+  pdf: 'application/pdf',
+  png: 'image/png',
+  webp: 'image/webp',
+}
+
+function inferFileType(file: File): File {
+  if (file.type) {
+    return file
+  }
+
+  const extension = file.name.split('.').pop()?.toLowerCase() ?? ''
+  const type = MIME_TYPES_BY_EXTENSION[extension]
+  return type ? new File([file], file.name, { type }) : file
+}
+
 export function compressImage(file: File): Promise<Blob> {
   return createImageBitmap(file).then(async image => {
     try {
@@ -38,6 +59,13 @@ export function compressImage(file: File): Promise<Blob> {
   })
 }
 
+export async function prepareFileForUpload(file: File): Promise<Blob> {
+  const typedFile = inferFileType(file)
+  return typedFile.type.startsWith('image/')
+    ? compressImage(typedFile)
+    : typedFile
+}
+
 export function convertFileToBase64(file: Blob): Promise<string> {
   return new Promise((resolve, reject) => {
     const reader = new FileReader()
@@ -63,9 +91,7 @@ export function convertFileToBase64(file: Blob): Promise<string> {
 }
 
 export async function convertFileForUpload(file: File): Promise<EncodedFile> {
-  const content = file.type.startsWith('image/')
-    ? await compressImage(file)
-    : file
+  const content = await prepareFileForUpload(file)
   const contentType = content.type || file.type || 'application/octet-stream'
 
   return {

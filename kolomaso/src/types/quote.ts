@@ -3,6 +3,7 @@ export type QuoteRequestStatus =
   | 'REPLIED'
   | 'ACCEPTED'
   | 'REJECTED'
+  | 'PICKED_UP'
 
 export type QuoteResponseStatus =
   | 'PENDING'
@@ -26,6 +27,10 @@ export interface QuoteRequest {
   ordonnanceBase64?: string
   ordonnanceContentType?: string
   ordonnanceFileName?: string
+  reservationCode?: string
+  acceptedOpticianId?: string
+  invoiceId?: string
+  pickedUpAt?: unknown
 
   status: QuoteRequestStatus
 
@@ -47,4 +52,21 @@ export interface QuoteResponse {
   status: QuoteResponseStatus
 
   createdAt?: unknown
+}
+
+export interface QuoteInvoice {
+  id?: string
+  quoteId: string
+  sequenceNumber: number
+  clientId: string
+  clientPhone: string
+  opticianId: string
+  opticianName: string
+  pickupCode: string
+  frameId: string
+  frameName: string
+  prixMonture: number
+  prixVerres: number
+  total: number
+  issuedAt: unknown
 }

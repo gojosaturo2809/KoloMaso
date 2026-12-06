@@ -71,13 +71,28 @@
               class="text-input"
               type="tel"
               autocomplete="tel"
+              inputmode="tel"
+              maxlength="20"
               placeholder="034 XX XXX XX"
             >
           </section>
 
           <section class="form-section">
+            <label class="field-label" for="essayage">Photo d’essayage (facultatif)</label>
+            <p class="help-text">Ajoutez une photo pour aider l’opticien à préparer sa proposition. Les images sont compressées.</p>
+            <input
+              id="essayage"
+              class="file-input"
+              type="file"
+              accept="image/*"
+              @change="onPhotoEssayageChange"
+            >
+            <small v-if="photoEssayage" class="selected-file">{{ photoEssayage.name }}</small>
+          </section>
+
+          <section class="form-section">
             <label class="field-label" for="prescription">Ordonnance (facultatif)</label>
-            <p class="help-text">Ajoutez une photo ou un PDF. Les images seront compressées et le document envoyé en Base64.</p>
+            <p class="help-text">Ajoutez une photo ou un PDF. Les images sont compressées avant l’envoi.</p>
             <input
               id="prescription"
               class="file-input"
@@ -97,7 +112,7 @@
           <ion-button
             expand="block"
             class="submit-button"
-            :disabled="loading || !availableOpticians.length"
+            :disabled="loading || !availableOpticians.length || !isOnline"
             @click="envoyerDemande"
           >
             {{ loading ? 'Envoi en cours…' : 'Envoyer ma demande' }}
@@ -129,23 +144,29 @@ import {
 import { arrowBackOutline } from 'ionicons/icons'
 import { createQuoteRequest } from '@/services/quotes'
 import { auth } from '@/services/firebase'
+import { useOnlineStatus } from '@/composables/useOnlineStatus'
 import { getFrameById } from '@/services/frames'
 import { getOpticians } from '@/services/opticians'
 import type { Frame } from '@/types/frame'
 import type { Optician } from '@/types/optician'
 import { formatAriary } from '@/utils/format'
-import { convertFileForUpload } from '@/utils/fileConverters'
+import { isNetworkError } from '@/utils/network'
+import {
+  isValidMalagasyPhone,
+  normalizeMalagasyPhone,
+} from '@/utils/validation'
 
 const route = useRoute()
 const router = useRouter()
 const frameId = computed(() =>
   typeof route.params.frameId === 'string' ? route.params.frameId : ''
 )
+const { isOnline } = useOnlineStatus()
 const frame = ref<Frame | null>(null)
-const MAX_ORDONNANCE_BASE64_LENGTH = 700 * 1024
 const opticians = ref<Optician[]>([])
 const opticianIds = ref<string[]>([])
 const telephone = ref(auth.currentUser?.phoneNumber ?? '')
+const photoEssayage = ref<File | null>(null)
 const ordonnance = ref<File | null>(null)
 const loadingData = ref(true)
 const loading = ref(false)
@@ -173,7 +194,53 @@ function toggleOptician(id: string) {
 
 function onOrdonnanceChange(event: Event) {
   const input = event.target as HTMLInputElement
-  ordonnance.value = input.files?.[0] ?? null
+  const file = input.files?.[0] ?? null
+  if (file && !isSupportedPrescription(file)) {
+    error.value = 'L’ordonnance doit être une image ou un fichier PDF.'
+    input.value = ''
+    ordonnance.value = null
+    return
+  }
+  if (file && file.size > 10 * 1024 * 1024) {
+    error.value = 'Chaque pièce jointe doit faire au maximum 10 Mo.'
+    input.value = ''
+    ordonnance.value = null
+    return
+  }
+
+  error.value = ''
+  ordonnance.value = file
+}
+
+function isSupportedPrescription(file: File) {
+  return file.type.startsWith('image/')
+    || file.type === 'application/pdf'
+    || /\.(jpe?g|png|webp|gif|bmp|heic|pdf)$/i.test(file.name)
+}
+
+function onPhotoEssayageChange(event: Event) {
+  const input = event.target as HTMLInputElement
+  const file = input.files?.[0] ?? null
+  if (file && !isSupportedImage(file)) {
+    error.value = 'La photo d’essayage doit être une image.'
+    input.value = ''
+    photoEssayage.value = null
+    return
+  }
+  if (file && file.size > 10 * 1024 * 1024) {
+    error.value = 'Chaque pièce jointe doit faire au maximum 10 Mo.'
+    input.value = ''
+    photoEssayage.value = null
+    return
+  }
+
+  error.value = ''
+  photoEssayage.value = file
+}
+
+function isSupportedImage(file: File) {
+  return file.type.startsWith('image/')
+    || /\.(jpe?g|png|webp|gif|bmp|heic)$/i.test(file.name)
 }
 
 function backToFrame() {
@@ -220,6 +287,11 @@ async function loadDetails(id: string) {
 async function envoyerDemande() {
   error.value = ''
 
+  if (!isOnline.value) {
+    error.value = 'Une connexion Internet est nécessaire pour envoyer le devis et ses pièces jointes.'
+    return
+  }
+
   const user = auth.currentUser
   if (!user) {
     error.value = 'Vous devez être connecté pour envoyer une demande.'
@@ -231,8 +303,9 @@ async function envoyerDemande() {
     return
   }
 
-  if (!telephone.value.trim()) {
-    error.value = 'Veuillez saisir votre numéro de téléphone.'
+  const clientPhone = normalizeMalagasyPhone(telephone.value)
+  if (!isValidMalagasyPhone(telephone.value)) {
+    error.value = 'Saisissez un numéro malgache valide (ex. 034 XX XXX XX ou +261 34 XX XXX XX).'
     return
   }
 
@@ -244,40 +317,20 @@ async function envoyerDemande() {
   loading.value = true
 
   try {
-    let ordonnanceData: {
-      ordonnanceBase64?: string
-      ordonnanceContentType?: string
-      ordonnanceFileName?: string
-    } = {}
-
-    if (ordonnance.value) {
-      try {
-        const encodedFile = await convertFileForUpload(ordonnance.value)
-        if (encodedFile.base64.length > MAX_ORDONNANCE_BASE64_LENGTH) {
-          error.value = 'Le fichier est trop volumineux après conversion. Choisissez un fichier plus léger.'
-          return
-        }
-
-        ordonnanceData = {
-          ordonnanceBase64: encodedFile.base64,
-          ordonnanceContentType: encodedFile.contentType,
-          ordonnanceFileName: ordonnance.value.name,
-        }
-      } catch (conversionError) {
-        console.error('Erreur lors de la conversion de l’ordonnance :', conversionError)
-        error.value = 'Impossible de compresser ou convertir l’ordonnance.'
-        return
-      }
+    if (photoEssayage.value && !isSupportedImage(photoEssayage.value)) {
+      error.value = 'La photo d’essayage doit être une image.'
+      return
     }
 
     await createQuoteRequest({
-      clientId: user.uid,
-      clientPhone: telephone.value.trim(),
+      clientPhone,
       frameId: frame.value.id,
       frameName: frame.value.name,
       frameImage: frame.value.imageUrl,
       opticianIds: [...opticianIds.value],
-      ...ordonnanceData,
+    }, {
+      photoEssayage: photoEssayage.value,
+      ordonnance: ordonnance.value,
     })
 
     success.value = true
@@ -287,7 +340,11 @@ async function envoyerDemande() {
     }, 1400)
   } catch (requestError) {
     console.error('Erreur lors de la création de la demande de devis :', requestError)
-    error.value = 'Impossible d’envoyer la demande. Veuillez réessayer.'
+    error.value = !isOnline.value || isNetworkError(requestError)
+      ? 'Connexion perdue. Votre demande n’a pas été envoyée ; réessayez lorsque vous serez en ligne.'
+      : requestError instanceof Error && requestError.message.includes('10 Mo')
+        ? requestError.message
+        : 'Impossible d’envoyer la demande. Veuillez réessayer.'
   } finally {
     loading.value = false
   }

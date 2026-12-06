@@ -16,6 +16,7 @@ import {
 } from 'firebase/firestore'
 
 import { auth, db } from './firebase'
+import { unregisterPushDevice } from './pushNotifications'
 
 export async function register(
   email: string,
@@ -95,6 +96,7 @@ export async function loginWithGoogle(): Promise<User> {
 }
 
 export async function logout(): Promise<void> {
+  await unregisterPushDevice()
   await signOut(auth)
 }
 

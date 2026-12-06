@@ -27,6 +27,8 @@
           </div>
         </section>
 
+        <PushNotificationSettings />
+
         <ion-button expand="block" fill="outline" class="logout-button" @click="handleLogout">
           Se déconnecter
         </ion-button>
@@ -44,6 +46,7 @@ import {
 } from '@ionic/vue'
 import { useRouter } from 'vue-router'
 import { useAuth } from '@/composables/useAuth'
+import PushNotificationSettings from '@/components/PushNotificationSettings.vue'
 
 const router = useRouter()
 const { user, logout } = useAuth()
