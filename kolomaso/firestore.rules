@@ -1,0 +1,111 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    function signedIn() {
+      return request.auth != null;
+    }
+
+    function userPath() {
+      return /databases/$(database)/documents/users/$(request.auth.uid);
+    }
+
+    function ownsQuote(data) {
+      return signedIn() && data.clientId == request.auth.uid;
+    }
+
+    function isOpticianAccount() {
+      return signedIn()
+        && exists(userPath())
+        && get(userPath()).data.role == 'optician'
+        && get(userPath()).data.opticianId is string;
+    }
+
+    function isAssignedOptician(data) {
+      return isOpticianAccount()
+        && get(userPath()).data.opticianId in data.opticianIds;
+    }
+
+    function quotePath(quoteId) {
+      return /databases/$(database)/documents/quoteRequests/$(quoteId);
+    }
+
+    function quoteData(quoteId) {
+      return get(quotePath(quoteId)).data;
+    }
+
+    function isQuoteClient(quoteId) {
+      return signedIn()
+        && exists(quotePath(quoteId))
+        && quoteData(quoteId).clientId == request.auth.uid;
+    }
+
+    function isQuoteOptician(quoteId) {
+      return signedIn()
+        && exists(quotePath(quoteId))
+        && isAssignedOptician(quoteData(quoteId));
+    }
+
+    match /users/{userId} {
+      allow read: if signedIn() && request.auth.uid == userId;
+      allow create: if signedIn()
+        && request.auth.uid == userId
+        && request.resource.data.uid == userId
+        && request.resource.data.role == 'client'
+        && !('opticianId' in request.resource.data);
+      allow update: if signedIn()
+        && request.auth.uid == userId
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly([
+          'email',
+          'displayName',
+          'phone',
+          'city',
+          'savedFaceShape',
+          'maxBudget'
+        ])
+        && request.resource.data.role == resource.data.role
+        && (
+          !('opticianId' in resource.data)
+          || request.resource.data.opticianId == resource.data.opticianId
+        );
+      allow delete: if false;
+    }
+
+    match /opticians/{opticianId} {
+      allow read: if signedIn();
+      allow write: if signedIn();
+    }
+
+    match /frames/{frameId} {
+      allow read: if signedIn();
+      allow write: if signedIn();
+    }
+
+    match /quoteRequests/{quoteId} {
+      allow read: if ownsQuote(resource.data)
+        || isAssignedOptician(resource.data);
+      allow create, update, delete: if false;
+
+      match /responses/{responseId} {
+        allow read: if isQuoteClient(quoteId) || isQuoteOptician(quoteId);
+        allow create, update, delete: if false;
+      }
+    }
+
+    match /invoices/{invoiceId} {
+      allow read: if signedIn()
+        && (
+          resource.data.clientId == request.auth.uid
+          || (
+            isQuoteOptician(resource.data.quoteId)
+            && quoteData(resource.data.quoteId).acceptedOpticianId
+              == get(userPath()).data.opticianId
+          )
+        );
+      allow create, update, delete: if false;
+    }
+
+    match /invoiceCounters/{counterId} {
+      allow read, write: if false;
+    }
+  }
+}

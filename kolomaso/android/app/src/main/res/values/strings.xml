@@ -1,0 +1,7 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="app_name">KoloMaso</string>
+    <string name="title_activity_main">KoloMaso</string>
+    <string name="package_name">com.kolomaso.app</string>
+    <string name="custom_url_scheme">com.kolomaso.app</string>
+</resources>

@@ -1,0 +1,2212 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>OptiMada — L'optique sur-mesure à Antananarivo</title>
+  
+  <!-- Polices éditoriales & techniques -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=JetBrains+Mono:wght@400;500;600&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+  
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['"Plus Jakarta Sans"', 'sans-serif'],
+            serif: ['"Instrument Serif"', 'serif'],
+            mono: ['"JetBrains Mono"', 'monospace'],
+          },
+          colors: {
+            studio: {
+              bg: '#E8E3DA',
+              cream: '#F6F3EC',
+              card: '#FFFFFF',
+              sand: '#EFECE4',
+              espresso: '#1C1B18',
+              mocha: '#2B2520',
+              taupe: '#6E695F',
+              emerald: '#0F4C3A',
+              emeraldLight: '#E6F0EC',
+              lime: '#D9F24F',
+              limeHover: '#CBE638',
+            }
+          },
+          boxShadow: {
+            'phone': '0 32px 70px -15px rgba(28, 27, 24, 0.32), 0 0 0 1px rgba(28, 27, 24, 0.08)',
+            'dock': '0 14px 32px -6px rgba(28, 27, 24, 0.35)',
+            'soft': '0 4px 20px -2px rgba(28, 27, 24, 0.05)',
+          }
+        }
+      }
+    }
+  </script>
+
+  <style>
+    /* Reset & Scrollbar invisible dans le téléphone */
+    body {
+      background-color: #E8E3DA;
+      background-image: 
+        radial-gradient(at 15% 15%, rgba(255, 255, 255, 0.45) 0px, transparent 50%),
+        radial-gradient(at 85% 85%, rgba(214, 206, 194, 0.5) 0px, transparent 50%);
+      color: #1C1B18;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    .no-scrollbar::-webkit-scrollbar {
+      display: none;
+    }
+    .no-scrollbar {
+      -ms-overflow-style: none;
+      scrollbar-width: none;
+    }
+
+    /* Transitions fluides entre écrans */
+    .screen-enter {
+      animation: fadeSlideUp 0.28s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+
+    @keyframes fadeSlideUp {
+      from {
+        opacity: 0;
+        transform: translateY(8px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    /* Animation scan optique discret */
+    @keyframes scanBeam {
+      0%, 100% { transform: translateY(-95px); opacity: 0.2; }
+      50% { transform: translateY(95px); opacity: 0.85; }
+    }
+    .scan-line {
+      animation: scanBeam 2.6s ease-in-out infinite;
+    }
+
+    /* Range slider personnalisé */
+    input[type="range"] {
+      -webkit-appearance: none;
+      appearance: none;
+      background: transparent;
+      cursor: pointer;
+    }
+    input[type="range"]::-webkit-slider-runnable-track {
+      height: 5px;
+      border-radius: 999px;
+      background: #E2DDD2;
+    }
+    input[type="range"]::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      height: 18px;
+      width: 18px;
+      border-radius: 50%;
+      background: #1C1B18;
+      border: 3px solid #D9F24F;
+      margin-top: -6.5px;
+      box-shadow: 0 2px 6px rgba(0,0,0,0.2);
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col items-center justify-center p-2 sm:p-6 select-none">
+
+  <!-- Bandeau contextuel discret hors téléphone (Desktop uniquement) -->
+  <div class="hidden lg:flex items-center justify-between w-full max-w-[412px] mb-3 px-2 text-xs text-studio-taupe">
+    <div class="flex items-center gap-2">
+      <span class="w-2 h-2 rounded-full bg-studio-emerald"></span>
+      <span class="font-medium text-studio-espresso">OptiMada MVP • Prototype Interactif</span>
+    </div>
+    <button onclick="quickSwitchRole()" id="desktop-role-badge" class="px-2.5 py-1 rounded-full bg-white/80 hover:bg-white text-studio-espresso font-medium transition shadow-sm border border-black/5">
+      Vue : Client
+    </button>
+  </div>
+
+  <!-- CHÂSSIS SMARTPHONE RÉALISTE -->
+  <main id="phone-frame" class="relative w-full max-w-[402px] h-[844px] max-h-[94vh] bg-studio-cream rounded-[48px] border-[10px] border-[#1A1917] shadow-phone overflow-hidden flex flex-col">
+    
+    <!-- Dynamic Island / Barre d'état iOS/Android réaliste -->
+    <header id="status-bar" class="relative z-40 flex items-center justify-between px-7 pt-3.5 pb-2 text-[12px] font-semibold tracking-tight transition-colors duration-300 text-studio-espresso">
+      <span class="font-mono text-[11px]">09:41</span>
+      <!-- Pilule capteur -->
+      <div class="w-24 h-6 bg-[#1A1917] rounded-full flex items-center justify-end px-2.5">
+        <div class="w-2.5 h-2.5 rounded-full bg-[#2A2D34] border border-white/10"></div>
+      </div>
+      <!-- Indicateurs réseau 4G Tana & Batterie -->
+      <div class="flex items-center gap-1.5">
+        <span class="text-[10px] font-bold tracking-tighter">4G</span>
+        <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="currentColor">
+          <rect x="2" y="14" width="3" height="6" rx="1"/>
+          <rect x="7" y="10" width="3" height="10" rx="1"/>
+          <rect x="12" y="6" width="3" height="14" rx="1"/>
+          <rect x="17" y="2" width="3" height="18" rx="1"/>
+        </svg>
+        <div class="w-5 h-2.5 rounded-[3px] border border-current p-[1px] flex items-center">
+          <div class="w-3.5 h-full bg-current rounded-[1px]"></div>
+        </div>
+      </div>
+    </header>
+
+    <!-- CONTENEUR PRINCIPAL DES ÉCRANS -->
+    <div id="app-viewport" class="relative flex-1 overflow-y-auto no-scrollbar pb-24">
+      <!-- Injecté dynamiquement par JS -->
+    </div>
+
+    <!-- TOAST DE NOTIFICATION DISCRET -->
+    <div id="toast-container" class="pointer-events-none absolute top-14 left-4 right-4 z-50 flex flex-col items-center gap-2"></div>
+
+    <!-- BARRE DE NAVIGATION FLOTTANTE (BOTTOM DOCK) -->
+    <nav id="bottom-dock" class="hidden absolute bottom-5 left-4 right-4 z-30 bg-studio-espresso/95 backdrop-blur-md text-white rounded-[28px] px-3 py-2 shadow-dock border border-white/10 flex items-center justify-between">
+      <button onclick="navigate('home')" data-tab="home" class="nav-btn flex flex-col items-center justify-center w-14 py-1 rounded-2xl transition text-white/60 hover:text-white">
+        <svg class="w-5 h-5 mb-0.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <path d="M3 10.5L12 3l9 7.5V20a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1v-9.5z" stroke-linecap="round" stroke-linejoin="round"/>
+        </svg>
+        <span class="text-[10px] font-medium">Accueil</span>
+      </button>
+
+      <button onclick="navigate('catalogue')" data-tab="catalogue" class="nav-btn flex flex-col items-center justify-center w-14 py-1 rounded-2xl transition text-white/60 hover:text-white">
+        <svg class="w-5 h-5 mb-0.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <rect x="3" y="3" width="7" height="7" rx="1.5"/>
+          <rect x="14" y="3" width="7" height="7" rx="1.5"/>
+          <rect x="3" y="14" width="7" height="7" rx="1.5"/>
+          <rect x="14" y="14" width="7" height="7" rx="1.5"/>
+        </svg>
+        <span class="text-[10px] font-medium">Catalogue</span>
+      </button>
+
+      <!-- Bouton Central Morphologie / Scan -->
+      <button onclick="navigate('scan')" data-tab="scan" class="relative -mt-5 w-14 h-14 rounded-full bg-studio-lime text-studio-espresso flex items-center justify-center shadow-lg border-4 border-studio-espresso transition transform active:scale-95 hover:bg-studio-limeHover" title="Analyse morphologique">
+        <svg class="w-6 h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1">
+          <path d="M4 8V6a2 2 0 0 1 2-2h2" stroke-linecap="round"/>
+          <path d="M4 16v2a2 2 0 0 0 2 2h2" stroke-linecap="round"/>
+          <path d="M16 4h2a2 2 0 0 1 2 2v2" stroke-linecap="round"/>
+          <path d="M16 20h2a2 2 0 0 0 2-2v-2" stroke-linecap="round"/>
+          <circle cx="9.5" cy="10.5" r="1" fill="currentColor"/>
+          <circle cx="14.5" cy="10.5" r="1" fill="currentColor"/>
+          <path d="M9.5 15c.8.8 1.6 1.2 2.5 1.2s1.7-.4 2.5-1.2" stroke-linecap="round"/>
+        </svg>
+      </button>
+
+      <button onclick="navigate('quotes')" data-tab="quotes" class="nav-btn relative flex flex-col items-center justify-center w-14 py-1 rounded-2xl transition text-white/60 hover:text-white">
+        <span id="quotes-badge" class="hidden absolute top-0.5 right-3 w-4 h-4 rounded-full bg-studio-lime text-studio-espresso text-[9px] font-bold flex items-center justify-center">1</span>
+        <svg class="w-5 h-5 mb-0.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <path d="M9 5H7a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V7a2 2 0 0 0-2-2h-2" stroke-linecap="round"/>
+          <rect x="9" y="3" width="6" height="4" rx="1"/>
+          <path d="M9 12h6M9 16h4" stroke-linecap="round"/>
+        </svg>
+        <span class="text-[10px] font-medium">Devis</span>
+      </button>
+
+      <button onclick="navigate('profile')" data-tab="profile" class="nav-btn flex flex-col items-center justify-center w-14 py-1 rounded-2xl transition text-white/60 hover:text-white">
+        <svg class="w-5 h-5 mb-0.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <circle cx="12" cy="8" r="4"/>
+          <path d="M5 20a7 7 0 0 1 14 0" stroke-linecap="round"/>
+        </svg>
+        <span class="text-[10px] font-medium">Profil</span>
+      </button>
+    </nav>
+
+    <!-- Indicateur Home iOS/Android -->
+    <div class="pointer-events-none absolute bottom-1.5 left-1/2 -translate-x-1/2 w-32 h-1 rounded-full bg-black/20 z-40"></div>
+  </main>
+
+  <script>
+    /* ============================================================================
+       DONNÉES MÉTIER & CATALOGUE OPTIQUE (ANTANANARIVO - MADAGASCAR)
+       ============================================================================ */
+
+    const OPTICIANS = [
+      {
+        id: 'opt-analakely',
+        name: 'Optique Analakely',
+        district: 'Avenue de l’Indépendance, Analakely',
+        phone: '+261 34 12 450 10',
+        rating: '4.9',
+        delay: '48h'
+      },
+      {
+        id: 'opt-ankorondrano',
+        name: 'Vision Tana Ankorondrano',
+        district: 'Zone Tana Water Front, Ankorondrano',
+        phone: '+261 32 07 890 22',
+        rating: '4.8',
+        delay: '3 jours'
+      },
+      {
+        id: 'opt-ivandry',
+        name: 'MadaOptic Ivandry',
+        district: 'La City Ivandry, Antananarivo',
+        phone: '+261 33 14 330 45',
+        rating: '4.9',
+        delay: '48h'
+      },
+      {
+        id: 'opt-antaninarenina',
+        name: 'Cristal Vue Antaninarenina',
+        district: 'Place de l’Indépendance, Antaninarenina',
+        phone: '+261 34 65 210 88',
+        rating: '4.7',
+        delay: '4 jours'
+      }
+    ];
+
+    const FACE_SHAPES = {
+      ovale: {
+        id: 'ovale',
+        label: 'Visage ovale',
+        short: 'Ovale',
+        advice: 'Proportions équilibrées : presque toutes les montures vous subliment, notamment les formes géométriques douces et écaille.',
+        ratios: { front: '13.2 cm', pommettes: '13.6 cm', machoire: '11.4 cm', pupilles: '63 mm' }
+      },
+      rond: {
+        id: 'rond',
+        label: 'Visage rond',
+        short: 'Rond',
+        advice: 'Privilégiez les montures rectangulaires ou carrées structurées pour affiner et allonger harmonieusement les traits.',
+        ratios: { front: '13.8 cm', pommettes: '14.4 cm', machoire: '13.1 cm', pupilles: '64 mm' }
+      },
+      carre: {
+        id: 'carre',
+        label: 'Visage carré',
+        short: 'Carré',
+        advice: 'Les montures rondes, ovales ou aviateur adoucissent la ligne de la mâchoire et apportent de la légèreté.',
+        ratios: { front: '14.1 cm', pommettes: '14.2 cm', machoire: '13.9 cm', pupilles: '65 mm' }
+      },
+      coeur: {
+        id: 'coeur',
+        label: 'Visage cœur',
+        short: 'Cœur',
+        advice: 'Les montures fines en titane, rondes ou papillonnantes légères équilibrent un front plus large et un menton fin.',
+        ratios: { front: '14.0 cm', pommettes: '13.3 cm', machoire: '10.6 cm', pupilles: '62 mm' }
+      }
+    };
+
+    const FRAMES = [
+      {
+        id: 'frame-arlo',
+        name: 'Arlo',
+        brand: 'Atelier Analakely',
+        category: 'vue',
+        shape: 'rectangulaire',
+        material: 'Acétate poli main',
+        priceMga: 180000,
+        oldPriceMga: 215000,
+        rating: '4.8',
+        reviews: 142,
+        recommendedFor: ['ovale', 'rond'],
+        opticianIds: ['opt-analakely', 'opt-ivandry', 'opt-ankorondrano'],
+        dimensions: { S: '48-19-140', M: '50-19-145', L: '52-20-145' },
+        colors: [
+          { name: 'Écaille Miel', hex: '#7C4A27', rim: '#6B3D1E', lens: 'rgba(235, 245, 248, 0.25)', tortoise: true },
+          { name: 'Noir Ébène', hex: '#1E1D1B', rim: '#1C1B18', lens: 'rgba(235, 245, 248, 0.22)', tortoise: false },
+          { name: 'Cristal Sable', hex: '#DFD7C8', rim: '#C9BFA9', lens: 'rgba(235, 245, 248, 0.25)', tortoise: false },
+          { name: 'Vert Forêt', hex: '#28463B', rim: '#1F3A30', lens: 'rgba(235, 245, 248, 0.22)', tortoise: false }
+        ]
+      },
+      {
+        id: 'frame-noir-square',
+        name: 'Noir Square',
+        brand: 'Maison Ivandry',
+        category: 'soleil',
+        shape: 'carree',
+        material: 'Acétate haute densité',
+        priceMga: 220000,
+        oldPriceMga: null,
+        rating: '4.9',
+        reviews: 98,
+        recommendedFor: ['ovale', 'rond'],
+        opticianIds: ['opt-ivandry', 'opt-antaninarenina'],
+        dimensions: { S: '49-20-140', M: '51-20-145', L: '53-21-145' },
+        colors: [
+          { name: 'Noir Mat', hex: '#1C1B18', rim: '#181715', lens: 'rgba(28, 27, 24, 0.78)', tortoise: false },
+          { name: 'Écaille Foncée', hex: '#4B3222', rim: '#3F281A', lens: 'rgba(54, 38, 24, 0.75)', tortoise: true },
+          { name: 'Olive Fumé', hex: '#4D5645', rim: '#3E4637', lens: 'rgba(42, 52, 38, 0.72)', tortoise: false }
+        ]
+      },
+      {
+        id: 'frame-tana-round',
+        name: 'Tana Panto',
+        brand: 'Cristal Vue',
+        category: 'vue',
+        shape: 'ronde',
+        material: 'Titane & Acétate',
+        priceMga: 245000,
+        oldPriceMga: 280000,
+        rating: '4.9',
+        reviews: 76,
+        recommendedFor: ['carre', 'coeur', 'ovale'],
+        opticianIds: ['opt-antaninarenina', 'opt-analakely'],
+        dimensions: { S: '46-21-140', M: '48-21-145', L: '50-22-145' },
+        colors: [
+          { name: 'Or Brossé & Écaille', hex: '#B48E55', rim: '#9C7842', lens: 'rgba(235, 245, 248, 0.25)', tortoise: true },
+          { name: 'Argent Titane', hex: '#9EA3A8', rim: '#7E848A', lens: 'rgba(235, 245, 248, 0.25)', tortoise: false },
+          { name: 'Bronze Doux', hex: '#685647', rim: '#544437', lens: 'rgba(235, 245, 248, 0.25)', tortoise: false }
+        ]
+      },
+      {
+        id: 'frame-aviateur-oro',
+        name: 'Isalo Aviateur',
+        brand: 'Vision Tana',
+        category: 'soleil',
+        shape: 'aviateur',
+        material: 'Acier chirurgical doré',
+        priceMga: 195000,
+        oldPriceMga: null,
+        rating: '4.7',
+        reviews: 64,
+        recommendedFor: ['carre', 'coeur', 'ovale'],
+        opticianIds: ['opt-ankorondrano', 'opt-ivandry'],
+        dimensions: { S: '52-16-140', M: '55-16-145', L: '58-16-145' },
+        colors: [
+          { name: 'Or & Verre G15', hex: '#C5A059', rim: '#B08B43', lens: 'rgba(34, 58, 46, 0.72)', tortoise: false },
+          { name: 'Canon de fusil', hex: '#4A4D50', rim: '#383A3D', lens: 'rgba(35, 40, 48, 0.76)', tortoise: false }
+        ]
+      },
+      {
+        id: 'frame-sport-aero',
+        name: 'Ankaratra Aero',
+        brand: 'Optique Sport MG',
+        category: 'sport',
+        shape: 'rectangulaire',
+        material: 'TR90 Ultra-léger',
+        priceMga: 145000,
+        oldPriceMga: null,
+        rating: '4.8',
+        reviews: 51,
+        recommendedFor: ['ovale', 'rond', 'carre'],
+        opticianIds: ['opt-ankorondrano', 'opt-analakely'],
+        dimensions: { S: '53-17-135', M: '55-17-140', L: '57-18-140' },
+        colors: [
+          { name: 'Graphite & Lime', hex: '#2B2D2F', rim: '#232527', lens: 'rgba(42, 64, 56, 0.55)', tortoise: false },
+          { name: 'Bleu Nuit', hex: '#1E3148', rim: '#172638', lens: 'rgba(30, 50, 75, 0.55)', tortoise: false }
+        ]
+      },
+      {
+        id: 'frame-junior-lune',
+        name: 'Mina Junior',
+        brand: 'Atelier Analakely',
+        category: 'enfant',
+        shape: 'ronde',
+        material: 'Silicone souple sans charnière',
+        priceMga: 95000,
+        oldPriceMga: 115000,
+        rating: '4.9',
+        reviews: 89,
+        recommendedFor: ['ovale', 'rond', 'carre', 'coeur'],
+        opticianIds: ['opt-analakely', 'opt-ankorondrano', 'opt-ivandry'],
+        dimensions: { S: '42-16-125', M: '44-16-130', L: '46-17-135' },
+        colors: [
+          { name: 'Terracotta Doux', hex: '#C46D53', rim: '#B05B42', lens: 'rgba(235, 245, 248, 0.25)', tortoise: false },
+          { name: 'Bleu Lagune', hex: '#3B6E8C', rim: '#2E5973', lens: 'rgba(235, 245, 248, 0.25)', tortoise: false }
+        ]
+      }
+    ];
+
+    /* ============================================================================
+       ÉTAT GLOBAL DE L'APPLICATION (STATE)
+       ============================================================================ */
+    const state = {
+      screen: 'onboarding', // onboarding | home | scan | catalogue | detail | tryon | quoteRequest | quotes | profile
+      role: 'client', // 'client' | 'optician'
+      activeOpticianId: 'opt-analakely', // Utilisé en mode Opticien Démo
+      user: {
+        name: 'Rina Rakoto',
+        firstName: 'Rina',
+        city: 'Antananarivo, Madagascar',
+        phone: '+261 34 45 678 90',
+        faceShape: 'ovale',
+        maxBudget: 350000
+      },
+      favorites: ['frame-arlo'],
+      selectedFrameId: 'frame-arlo',
+      selectedColorIndex: 0,
+      selectedSize: 'M',
+      // Filtres catalogue
+      filters: {
+        search: '',
+        category: 'all', // all | vue | soleil | sport | enfant
+        onlyCompatible: false,
+        maxPrice: 350000
+      },
+      // Paramètres Try-On
+      tryOn: {
+        scale: 100,
+        offsetY: 0,
+        tilt: 0,
+        captured: false
+      },
+      // Brouillon de devis
+      quoteDraft: {
+        frameId: 'frame-arlo',
+        hasTryOnPhoto: false,
+        prescriptionFile: null,
+        selectedOpticians: ['opt-analakely', 'opt-ivandry'],
+        notes: ''
+      },
+      // Liste des devis existants (avec un devis pré-rempli pour démonstration immédiate)
+      quotes: [
+        {
+          id: 'Q-2041',
+          frameId: 'frame-arlo',
+          frameName: 'Arlo',
+          colorName: 'Écaille Miel',
+          size: 'M',
+          clientName: 'Rina Rakoto',
+          clientPhone: '+261 34 45 678 90',
+          hasPrescription: true,
+          prescriptionSummary: 'OD: -1.75 (-0.50) 90° | OG: -2.00 | Verres anti-reflets',
+          hasTryOn: true,
+          targetOpticianIds: ['opt-analakely', 'opt-ivandry'],
+          status: 'quoted', // pending | quoted | accepted
+          acceptedResponseId: null,
+          reservationCode: null,
+          createdAt: 'Aujourd’hui, 08:15',
+          responses: [
+            {
+              id: 'resp-1',
+              opticianId: 'opt-analakely',
+              opticianName: 'Optique Analakely',
+              district: 'Analakely, Antananarivo',
+              framePriceMga: 180000,
+              lensesPriceMga: 110000,
+              totalPriceMga: 290000,
+              deliveryDays: 2,
+              comment: 'Monture en stock boutique. Verres organiques amincis avec traitement anti-lumière bleue inclus.'
+            },
+            {
+              id: 'resp-2',
+              opticianId: 'opt-ivandry',
+              opticianName: 'MadaOptic Ivandry',
+              district: 'La City Ivandry',
+              framePriceMga: 185000,
+              lensesPriceMga: 125000,
+              totalPriceMga: 310000,
+              deliveryDays: 2,
+              comment: 'Disponible immédiatement. Contrôle gratuit de votre centrage pupillaire au retrait.'
+            }
+          ]
+        }
+      ],
+      selectedQuoteDetailId: 'Q-2041',
+      scanInProgress: false
+    };
+
+    /* ============================================================================
+       UTILITAIRES (FORMATAGE ARIARY, COMPATIBILITÉ, RENDU SVG MONTURES)
+       ============================================================================ */
+
+    function formatAriary(amount) {
+      if (typeof amount !== 'number' || isNaN(amount)) return '0 Ar';
+      return amount.toString().replace(/\B(?=(\d{3})+(?!\d))/g, ' ') + ' Ar';
+    }
+
+    function getCompatibilityScore(frame, faceShape) {
+      if (frame.recommendedFor.includes(faceShape)) {
+        const idx = frame.recommendedFor.indexOf(faceShape);
+        return idx === 0 ? 96 : 93;
+      }
+      return 84;
+    }
+
+    function showToast(message, type = 'dark') {
+      const container = document.getElementById('toast-container');
+      const toast = document.createElement('div');
+      const bgClass = type === 'emerald'
+        ? 'bg-studio-emerald text-white'
+        : type === 'lime'
+          ? 'bg-studio-lime text-studio-espresso font-semibold'
+          : 'bg-studio-espresso text-white';
+
+      toast.className = `${bgClass} px-4 py-2.5 rounded-full text-xs shadow-lg flex items-center gap-2 transition-all duration-300 transform -translate-y-2 opacity-0 max-w-[92%] text-center`;
+      toast.innerHTML = `
+        <span class="w-1.5 h-1.5 rounded-full ${type === 'lime' ? 'bg-studio-espresso' : 'bg-studio-lime'} shrink-0"></span>
+        <span>${message}</span>
+      `;
+      container.appendChild(toast);
+
+      requestAnimationFrame(() => {
+        toast.classList.remove('-translate-y-2', 'opacity-0');
+      });
+
+      setTimeout(() => {
+        toast.classList.add('-translate-y-2', 'opacity-0');
+        setTimeout(() => toast.remove(), 300);
+      }, 2800);
+    }
+
+    /**
+     * Génère un rendu SVG studio ultra-propre de chaque monture selon sa forme et son coloris
+     */
+    function renderGlassesSVG(frame, colorIndex = 0, extraClass = 'w-full h-auto') {
+      const color = frame.colors[colorIndex] || frame.colors[0];
+      const uid = `${frame.id}-${colorIndex}-${Math.floor(Math.random() * 10000)}`;
+      const strokeColor = color.tortoise ? `url(#tortoise-${uid})` : color.rim;
+
+      const patternDef = color.tortoise ? `
+        <defs>
+          <linearGradient id="tortoise-${uid}" x1="0%" y1="0%" x2="100%" y2="100%">
+            <stop offset="0%" stop-color="#9A5B25"/>
+            <stop offset="28%" stop-color="#3D2210"/>
+            <stop offset="55%" stop-color="#B87333"/>
+            <stop offset="80%" stop-color="#2E180A"/>
+            <stop offset="100%" stop-color="#8A4E1D"/>
+          </linearGradient>
+        </defs>
+      ` : '';
+
+      // Formes géométriques précises selon la typologie
+      if (frame.shape === 'ronde') {
+        return `
+          <svg viewBox="0 0 260 95" class="${extraClass}" fill="none" xmlns="http://www.w3.org/2000/svg">
+            ${patternDef}
+            <!-- Branches arrière -->
+            <path d="M22 34 L55 24 M238 34 L205 24" stroke="${color.rim}" stroke-width="3" stroke-opacity="0.35" stroke-linecap="round"/>
+            <!-- Pont -->
+            <path d="M114 38 Q130 31 146 38" stroke="${strokeColor}" stroke-width="4.5" stroke-linecap="round"/>
+            <!-- Verre Gauche -->
+            <circle cx="76" cy="48" r="36" fill="${color.lens}" stroke="${strokeColor}" stroke-width="6.5"/>
+            <path d="M55 32 Q66 24 78 27" stroke="white" stroke-opacity="0.45" stroke-width="2" stroke-linecap="round"/>
+            <!-- Verre Droit -->
+            <circle cx="184" cy="48" r="36" fill="${color.lens}" stroke="${strokeColor}" stroke-width="6.5"/>
+            <path d="M163 32 Q174 24 186 27" stroke="white" stroke-opacity="0.45" stroke-width="2" stroke-linecap="round"/>
+            <!-- Tenons -->
+            <rect x="28" y="34" width="11" height="5" rx="2" fill="${strokeColor}"/>
+            <rect x="221" y="34" width="11" height="5" rx="2" fill="${strokeColor}"/>
+          </svg>
+        `;
+      }
+
+      if (frame.shape === 'aviateur') {
+        return `
+          <svg viewBox="0 0 260 95" class="${extraClass}" fill="none" xmlns="http://www.w3.org/2000/svg">
+            ${patternDef}
+            <!-- Double pont -->
+            <path d="M110 26 L150 26" stroke="${strokeColor}" stroke-width="3" stroke-linecap="round"/>
+            <path d="M115 36 Q130 31 145 36" stroke="${strokeColor}" stroke-width="2.5" stroke-linecap="round"/>
+            <!-- Verre Gauche Aviateur -->
+            <path d="M34 32 C34 24, 112 24, 114 36 C116 58, 98 82, 70 82 C44 82, 32 58, 34 32 Z" fill="${color.lens}" stroke="${strokeColor}" stroke-width="4"/>
+            <!-- Verre Droit Aviateur -->
+            <path d="M226 32 C226 24, 148 24, 146 36 C144 58, 162 82, 190 82 C216 82, 228 58, 226 32 Z" fill="${color.lens}" stroke="${strokeColor}" stroke-width="4"/>
+            <!-- Reflets -->
+            <path d="M48 36 L66 36" stroke="white" stroke-opacity="0.4" stroke-width="2" stroke-linecap="round"/>
+            <path d="M160 36 L178 36" stroke="white" stroke-opacity="0.4" stroke-width="2" stroke-linecap="round"/>
+          </svg>
+        `;
+      }
+
+      if (frame.shape === 'carree') {
+        return `
+          <svg viewBox="0 0 260 95" class="${extraClass}" fill="none" xmlns="http://www.w3.org/2000/svg">
+            ${patternDef}
+            <path d="M22 30 L56 20 M238 30 L204 20" stroke="${color.rim}" stroke-width="3.5" stroke-opacity="0.3" stroke-linecap="round"/>
+            <!-- Pont épais -->
+            <path d="M112 31 L148 31" stroke="${strokeColor}" stroke-width="7" stroke-linecap="round"/>
+            <!-- Verre Gauche Carré -->
+            <rect x="32" y="20" width="82" height="62" rx="12" fill="${color.lens}" stroke="${strokeColor}" stroke-width="8.5"/>
+            <!-- Verre Droit Carré -->
+            <rect x="146" y="20" width="82" height="62" rx="12" fill="${color.lens}" stroke="${strokeColor}" stroke-width="8.5"/>
+            <!-- Rivets métalliques -->
+            <circle cx="33" cy="28" r="1.6" fill="#E5DEC9"/>
+            <circle cx="227" cy="28" r="1.6" fill="#E5DEC9"/>
+            <path d="M46 30 L64 30" stroke="white" stroke-opacity="0.3" stroke-width="2" stroke-linecap="round"/>
+            <path d="M160 30 L178 30" stroke="white" stroke-opacity="0.3" stroke-width="2" stroke-linecap="round"/>
+          </svg>
+        `;
+      }
+
+      // Défaut : Rectangulaire classique type Arlo (inspiré de l'image de référence)
+      return `
+        <svg viewBox="0 0 260 95" class="${extraClass}" fill="none" xmlns="http://www.w3.org/2000/svg">
+          ${patternDef}
+          <!-- Branches en perspective douce -->
+          <path d="M20 31 L58 20 M240 31 L202 20" stroke="${color.rim}" stroke-width="3.5" stroke-opacity="0.3" stroke-linecap="round"/>
+          <!-- Pont clé (Keyhole bridge) -->
+          <path d="M113 33 Q130 27 147 33" stroke="${strokeColor}" stroke-width="6.5" stroke-linecap="round"/>
+          <!-- Monture Gauche -->
+          <path d="M30 26 C30 21, 114 21, 114 28 L111 64 C110 74, 96 78, 72 78 C46 78, 33 73, 32 62 Z" fill="${color.lens}" stroke="${strokeColor}" stroke-width="7.5" stroke-linejoin="round"/>
+          <!-- Monture Droite -->
+          <path d="M230 26 C230 21, 146 21, 146 28 L149 64 C150 74, 164 78, 188 78 C214 78, 227 73, 228 62 Z" fill="${color.lens}" stroke="${strokeColor}" stroke-width="7.5" stroke-linejoin="round"/>
+          <!-- Rivets signature -->
+          <ellipse cx="32" cy="28" rx="2.2" ry="1.2" fill="#D8CEBE"/>
+          <ellipse cx="228" cy="28" rx="2.2" ry="1.2" fill="#D8CEBE"/>
+          <!-- Reflets verre optique -->
+          <path d="M46 31 L68 31" stroke="white" stroke-opacity="0.55" stroke-width="2.2" stroke-linecap="round"/>
+          <path d="M160 31 L182 31" stroke="white" stroke-opacity="0.55" stroke-width="2.2" stroke-linecap="round"/>
+        </svg>
+      `;
+    }
+
+    /* ============================================================================
+       NAVIGATION & GESTION DES ÉCRANS
+       ============================================================================ */
+
+    function navigate(screenName, params = {}) {
+      if (params.frameId) {
+        state.selectedFrameId = params.frameId;
+        state.selectedColorIndex = 0;
+        state.selectedSize = 'M';
+      }
+      if (params.category) {
+        state.filters.category = params.category;
+      }
+      if (params.quoteId) {
+        state.selectedQuoteDetailId = params.quoteId;
+      }
+
+      state.screen = screenName;
+      render();
+      document.getElementById('app-viewport').scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function quickSwitchRole() {
+      state.role = state.role === 'client' ? 'optician' : 'client';
+      const desktopBadge = document.getElementById('desktop-role-badge');
+      if (desktopBadge) {
+        desktopBadge.textContent = state.role === 'client' ? 'Vue : Client' : 'Vue : Opticien (Démo)';
+      }
+
+      if (state.role === 'optician') {
+        showToast('Bascule en mode Partenaire Opticien (Optique Analakely)', 'emerald');
+        navigate('quotes');
+      } else {
+        showToast('Retour en mode Client (Rina)', 'dark');
+        navigate('home');
+      }
+    }
+
+    function updateChrome() {
+      const statusBar = document.getElementById('status-bar');
+      const dock = document.getElementById('bottom-dock');
+      const viewport = document.getElementById('app-viewport');
+
+      // Gestion StatusBar & Dock selon l'écran
+      if (state.screen === 'onboarding') {
+        statusBar.className = 'absolute top-0 left-0 right-0 z-40 flex items-center justify-between px-7 pt-3.5 pb-2 text-[12px] font-semibold tracking-tight text-white';
+        dock.classList.add('hidden');
+        viewport.classList.remove('pb-24');
+      } else if (state.screen === 'home') {
+        statusBar.className = 'relative z-40 flex items-center justify-between px-7 pt-3.5 pb-2 text-[12px] font-semibold tracking-tight bg-[#2B221B] text-white';
+        dock.classList.remove('hidden');
+        viewport.classList.add('pb-24');
+      } else {
+        statusBar.className = 'relative z-40 flex items-center justify-between px-7 pt-3.5 pb-2 text-[12px] font-semibold tracking-tight bg-studio-cream text-studio-espresso';
+        // On masque le dock sur les écrans immersifs d'action (detail, tryon, quoteRequest)
+        if (['detail', 'tryon', 'quoteRequest'].includes(state.screen)) {
+          dock.classList.add('hidden');
+          viewport.classList.remove('pb-24');
+        } else {
+          dock.classList.remove('hidden');
+          viewport.classList.add('pb-24');
+        }
+      }
+
+      // Mise à jour de l'onglet actif dans le dock
+      document.querySelectorAll('.nav-btn').forEach(btn => {
+        const tab = btn.getAttribute('data-tab');
+        if (tab === state.screen) {
+          btn.classList.remove('text-white/60');
+          btn.classList.add('text-studio-lime');
+        } else {
+          btn.classList.add('text-white/60');
+          btn.classList.remove('text-studio-lime');
+        }
+      });
+
+      // Badge notification sur Devis
+      const badge = document.getElementById('quotes-badge');
+      const activeCount = state.quotes.filter(q => q.status === 'quoted' || q.status === 'pending').length;
+      if (activeCount > 0) {
+        badge.textContent = activeCount;
+        badge.classList.remove('hidden');
+      } else {
+        badge.classList.add('hidden');
+      }
+    }
+
+    /* ============================================================================
+       RENDU DES ÉCRANS
+       ============================================================================ */
+
+    function render() {
+      updateChrome();
+      const viewport = document.getElementById('app-viewport');
+
+      switch (state.screen) {
+        case 'onboarding':
+          viewport.innerHTML = renderOnboarding();
+          break;
+        case 'home':
+          viewport.innerHTML = renderHome();
+          break;
+        case 'scan':
+          viewport.innerHTML = renderScan();
+          break;
+        case 'catalogue':
+          viewport.innerHTML = renderCatalogue();
+          break;
+        case 'detail':
+          viewport.innerHTML = renderFrameDetail();
+          break;
+        case 'tryon':
+          viewport.innerHTML = renderTryOn();
+          break;
+        case 'quoteRequest':
+          viewport.innerHTML = renderQuoteRequest();
+          break;
+        case 'quotes':
+          viewport.innerHTML = state.role === 'optician' ? renderPartnerQuotes() : renderQuotes();
+          break;
+        case 'profile':
+          viewport.innerHTML = renderProfile();
+          break;
+      }
+    }
+
+    /* ----------------------------------------------------------------------------
+       ÉCRAN 0 : ONBOARDING / CONNEXION
+       ---------------------------------------------------------------------------- */
+    function renderOnboarding() {
+      return `
+        <div class="relative w-full h-full min-h-[824px] flex flex-col justify-between overflow-hidden bg-[#2A231E] text-white">
+          <!-- Photo portrait éditoriale chaleureuse -->
+          <img 
+            src="https://images.unsplash.com/photo-1534528741775-53994a69daeb?auto=format&fit=crop&w=900&q=85" 
+            alt="Portrait lumineux avec lunettes"
+            onerror="this.src='https://placehold.co/450x850/2B2520/F6F3EC?text=OptiMada+Tana'"
+            class="absolute inset-0 w-full h-full object-cover object-center scale-105"
+          />
+          <!-- Dégradé éditorial chaleureux (aucun bleu/violet IA) -->
+          <div class="absolute inset-0 bg-gradient-to-b from-black/35 via-black/20 to-[#181512]/95"></div>
+
+          <!-- En-tête marque & bouton Passer -->
+          <div class="relative z-10 flex items-center justify-between px-6 pt-14">
+            <div class="flex items-center gap-2">
+              <span class="text-2xl font-bold tracking-tight text-white">OptiMada</span>
+              <span class="w-1.5 h-1.5 rounded-full bg-studio-lime"></span>
+            </div>
+            <button onclick="navigate('home')" class="px-4 py-1.5 rounded-full bg-white/15 backdrop-blur-md border border-white/25 text-xs font-medium text-white hover:bg-white/25 transition">
+              Passer
+            </button>
+          </div>
+
+          <!-- Contenu bas éditorial -->
+          <div class="relative z-10 px-6 pb-10 flex flex-col items-start">
+            <!-- Badge repère optique (zéro étincelle) -->
+            <div class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-black/45 backdrop-blur-md border border-white/15 text-xs font-medium text-studio-cream mb-4">
+              <svg class="w-3.5 h-3.5 text-studio-lime" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <path d="M4 8V6a2 2 0 0 1 2-2h2M4 16v2a2 2 0 0 0 2 2h2M16 4h2a2 2 0 0 1 2 2v2M16 20h2a2 2 0 0 0 2-2v-2" stroke-linecap="round"/>
+                <circle cx="12" cy="12" r="3"/>
+              </svg>
+              <span>Morphologie &amp; Opticiens agréés</span>
+            </div>
+
+            <h1 class="font-serif text-[46px] leading-[0.98] tracking-tight text-white mb-3">
+              Voir net.<br/>Rester soi.
+            </h1>
+
+            <p class="text-[13.5px] leading-relaxed text-white/80 mb-5 max-w-[310px]">
+              Essayez nos montures chez vous, joignez votre ordonnance et comparez les devis des meilleurs opticiens à Antananarivo.
+            </p>
+
+            <!-- Indicateurs de slide sobres -->
+            <div class="flex items-center gap-1.5 mb-6">
+              <span class="w-6 h-1.5 rounded-full bg-studio-lime"></span>
+              <span class="w-1.5 h-1.5 rounded-full bg-white/35"></span>
+              <span class="w-1.5 h-1.5 rounded-full bg-white/35"></span>
+            </div>
+
+            <!-- CTA Principal Lime -->
+            <button onclick="enterApp('phone')" class="w-full py-3.5 px-5 rounded-full bg-studio-lime hover:bg-studio-limeHover text-studio-espresso font-semibold text-sm flex items-center justify-center gap-2.5 transition shadow-lg active:scale-[0.99] mb-3">
+              <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <rect x="6" y="2" width="12" height="20" rx="2.5"/>
+                <circle cx="12" cy="18" r="1" fill="currentColor"/>
+              </svg>
+              <span>Continuer par téléphone</span>
+            </button>
+
+            <!-- CTA Secondaire Google -->
+            <button onclick="enterApp('google')" class="w-full py-3.5 px-5 rounded-full bg-white/12 hover:bg-white/20 backdrop-blur-md border border-white/20 text-white font-medium text-sm flex items-center justify-center gap-2.5 transition active:scale-[0.99]">
+              <svg class="w-4 h-4" viewBox="0 0 24 24">
+                <path fill="#EA4335" d="M12 5c1.6 0 3 .6 4.1 1.7l3.1-3.1C17.3 1.8 14.8 1 12 1 7.4 1 3.5 3.6 1.6 7.4l3.7 2.8C6.2 7.2 8.9 5 12 5z"/>
+                <path fill="#4285F4" d="M23.5 12.3c0-.8-.1-1.6-.2-2.3H12v4.5h6.5c-.3 1.5-1.1 2.8-2.4 3.6l3.7 2.9c2.2-2 3.7-5 3.7-8.7z"/>
+                <path fill="#FBBC05" d="M5.3 14.8c-.2-.7-.4-1.5-.4-2.3s.2-1.6.4-2.3L1.6 7.4C.6 9.4 0 11.6 0 14s.6 4.6 1.6 6.6l3.7-2.8z"/>
+                <path fill="#34A853" d="M12 23c3.2 0 6-1.1 8-3l-3.7-2.9c-1.1.7-2.5 1.2-4.3 1.2-3.1 0-5.8-2.1-6.7-5l-3.7 2.8C3.5 20.4 7.4 23 12 23z"/>
+              </svg>
+              <span>Continuer avec Google</span>
+            </button>
+
+            <p class="w-full text-center text-[10px] text-white/45 mt-4">
+              Données médicales chiffrées • Mode hors-ligne activé pour Madagascar
+            </p>
+          </div>
+        </div>
+      `;
+    }
+
+    function enterApp(method) {
+      showToast(method === 'phone' ? 'Bienvenue Rina (+261 34 45 678 90)' : 'Connectée avec Google • Rina Rakoto', 'emerald');
+      navigate('home');
+    }
+
+    /* ----------------------------------------------------------------------------
+       ÉCRAN 1 : ACCUEIL (HOME HUB)
+       ---------------------------------------------------------------------------- */
+    function renderHome() {
+      const shapeObj = FACE_SHAPES[state.user.faceShape];
+      const recommendedFrames = FRAMES.filter(f => f.recommendedFor.includes(state.user.faceShape)).slice(0, 4);
+
+      return `
+        <div class="screen-enter">
+          <!-- En-tête sombre espresso chaleureux (fidèle à la maquette validée) -->
+          <div class="bg-gradient-to-b from-[#2B221B] via-[#3A2E25] to-[#4A3B30] text-white px-5 pt-2 pb-7 rounded-b-[32px]">
+            <!-- Profil & Actions rapides -->
+            <div class="flex items-center justify-between mb-4">
+              <div class="flex items-center gap-3">
+                <img 
+                  src="https://images.unsplash.com/photo-1534528741775-53994a69daeb?auto=format&fit=crop&w=150&q=80" 
+                  alt="Rina"
+                  onerror="this.src='https://placehold.co/80x80/D9F24F/1C1B18?text=RR'"
+                  class="w-11 h-11 rounded-full object-cover border-2 border-white/20"
+                />
+                <div>
+                  <h2 class="text-[16px] font-semibold leading-tight">Bonjour, ${state.user.firstName}</h2>
+                  <p class="text-[11px] text-white/65 flex items-center gap-1 mt-0.5">
+                    <svg class="w-3 h-3 text-studio-lime" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                      <path d="M12 21s-6-5.3-6-10a6 6 0 1 1 12 0c0 4.7-6 10-6 10z"/>
+                      <circle cx="12" cy="11" r="2"/>
+                    </svg>
+                    <span>${state.user.city}</span>
+                  </p>
+                </div>
+              </div>
+
+              <div class="flex items-center gap-2">
+                <button onclick="navigate('catalogue')" class="w-10 h-10 rounded-full bg-white/10 hover:bg-white/20 flex items-center justify-center transition" title="Rechercher une monture">
+                  <svg class="w-4 h-4 text-white" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <circle cx="11" cy="11" r="7"/>
+                    <path d="M20 20l-3.5-3.5" stroke-linecap="round"/>
+                  </svg>
+                </button>
+                <button onclick="navigate('quoteRequest')" class="relative w-10 h-10 rounded-full bg-white/10 hover:bg-white/20 flex items-center justify-center transition" title="Demande de devis rapide">
+                  <svg class="w-4 h-4 text-white" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <path d="M6 7h12l-1 13H7L6 7z"/>
+                    <path d="M9 7V5a3 3 0 0 1 6 0v2"/>
+                  </svg>
+                  <span class="absolute -top-0.5 -right-0.5 w-4 h-4 rounded-full bg-studio-lime text-studio-espresso text-[9px] font-bold flex items-center justify-center">1</span>
+                </button>
+              </div>
+            </div>
+
+            <!-- Bannière Partenaires Émeraude -->
+            <button onclick="showPartnersModal()" class="w-full bg-studio-emerald hover:bg-[#135B46] border border-white/10 rounded-2xl px-4 py-3 flex items-center justify-between transition text-left mb-5 shadow-sm">
+              <div>
+                <div class="text-[13px] font-semibold text-white">Partenaires OptiMada</div>
+                <div class="text-[11px] text-white/80 flex items-center gap-1.5 mt-0.5">
+                  <span class="w-1.5 h-1.5 rounded-full bg-studio-lime"></span>
+                  <span>4 opticiens agréés à Tana</span>
+                </div>
+              </div>
+              <div class="flex items-center gap-2">
+                <span class="w-7 h-7 rounded-full bg-white/15 flex items-center justify-center">
+                  <svg class="w-4 h-4 text-studio-lime" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+                    <path d="M5 13l4 4L19 7" stroke-linecap="round" stroke-linejoin="round"/>
+                  </svg>
+                </span>
+                <svg class="w-4 h-4 text-white/70" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                  <path d="M9 6l6 6-6 6" stroke-linecap="round" stroke-linejoin="round"/>
+                </svg>
+              </div>
+            </button>
+
+            <!-- 5 Raccourcis Circulaires -->
+            <div class="grid grid-cols-5 gap-2 text-center mb-5">
+              <button onclick="navigate('scan')" class="flex flex-col items-center gap-1.5 group">
+                <div class="w-13 h-13 w-[52px] h-[52px] rounded-full bg-studio-lime text-studio-espresso flex items-center justify-center shadow-md group-active:scale-95 transition">
+                  <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <path d="M4 8V6a2 2 0 0 1 2-2h2M4 16v2a2 2 0 0 0 2 2h2M16 4h2a2 2 0 0 1 2 2v2M16 20h2a2 2 0 0 0 2-2v-2" stroke-linecap="round"/>
+                    <circle cx="9.5" cy="10.5" r="1" fill="currentColor"/>
+                    <circle cx="14.5" cy="10.5" r="1" fill="currentColor"/>
+                    <path d="M9.5 15c.8.8 1.6 1.2 2.5 1.2s1.7-.4 2.5-1.2" stroke-linecap="round"/>
+                  </svg>
+                </div>
+                <span class="text-[11px] font-medium text-studio-lime">Morpho</span>
+              </button>
+
+              <button onclick="navigate('catalogue', { category: 'vue' })" class="flex flex-col items-center gap-1.5 group">
+                <div class="w-[52px] h-[52px] rounded-full bg-white/12 group-hover:bg-white/20 text-white flex items-center justify-center border border-white/10 transition">
+                  <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+                    <path d="M2 12s3.5-6 10-6 10 6 10 6-3.5 6-10 6-10-6-10-6z"/>
+                    <circle cx="12" cy="12" r="3"/>
+                  </svg>
+                </div>
+                <span class="text-[11px] text-white/85">Vue</span>
+              </button>
+
+              <button onclick="navigate('catalogue', { category: 'soleil' })" class="flex flex-col items-center gap-1.5 group">
+                <div class="w-[52px] h-[52px] rounded-full bg-white/12 group-hover:bg-white/20 text-white flex items-center justify-center border border-white/10 transition">
+                  <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+                    <circle cx="12" cy="12" r="4"/>
+                    <path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M4.93 19.07l1.41-1.41M17.66 6.34l1.41-1.41" stroke-linecap="round"/>
+                  </svg>
+                </div>
+                <span class="text-[11px] text-white/85">Soleil</span>
+              </button>
+
+              <button onclick="navigate('catalogue', { category: 'sport' })" class="flex flex-col items-center gap-1.5 group">
+                <div class="w-[52px] h-[52px] rounded-full bg-white/12 group-hover:bg-white/20 text-white flex items-center justify-center border border-white/10 transition">
+                  <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+                    <path d="M13 4L6 14h6l-1 6 7-10h-6l1-6z" stroke-linejoin="round"/>
+                  </svg>
+                </div>
+                <span class="text-[11px] text-white/85">Sport</span>
+              </button>
+
+              <button onclick="navigate('catalogue', { category: 'enfant' })" class="flex flex-col items-center gap-1.5 group">
+                <div class="w-[52px] h-[52px] rounded-full bg-white/12 group-hover:bg-white/20 text-white flex items-center justify-center border border-white/10 transition">
+                  <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+                    <circle cx="12" cy="12" r="8"/>
+                    <circle cx="9.5" cy="10.5" r="1" fill="currentColor"/>
+                    <circle cx="14.5" cy="10.5" r="1" fill="currentColor"/>
+                    <path d="M9.5 14.5c.8.8 1.6 1 2.5 1s1.7-.2 2.5-1" stroke-linecap="round"/>
+                  </svg>
+                </div>
+                <span class="text-[11px] text-white/85">Enfant</span>
+              </button>
+            </div>
+
+            <!-- Deux cartes éditoriales côte à côte -->
+            <div class="grid grid-cols-2 gap-3">
+              <!-- Carte 1 : Sélection Tana -->
+              <div onclick="navigate('tryon')" class="cursor-pointer bg-white/10 hover:bg-white/15 border border-white/10 rounded-2xl p-3.5 flex flex-col justify-between min-h-[126px] transition">
+                <div>
+                  <h3 class="text-[13.5px] font-semibold text-white">Sélection Tana</h3>
+                  <p class="text-[11px] text-white/70 leading-snug mt-1">
+                    Essayage virtuel calibré sur vos mesures
+                  </p>
+                </div>
+                <div class="flex items-center justify-between mt-3">
+                  <div class="flex -space-x-2">
+                    <span class="w-7 h-7 rounded-full bg-studio-cream text-studio-espresso text-[10px] font-bold flex items-center justify-center border border-[#2B221B]">OA</span>
+                    <span class="w-7 h-7 rounded-full bg-studio-lime text-studio-espresso text-[10px] font-bold flex items-center justify-center border border-[#2B221B]">VT</span>
+                  </div>
+                  <span class="w-7 h-7 rounded-full bg-white/15 flex items-center justify-center">
+                    <svg class="w-3.5 h-3.5 text-white" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                      <path d="M9 6l6 6-6 6" stroke-linecap="round" stroke-linejoin="round"/>
+                    </svg>
+                  </span>
+                </div>
+              </div>
+
+              <!-- Carte 2 : Comparateur Devis -->
+              <div onclick="navigate('quotes')" class="cursor-pointer bg-white/10 hover:bg-white/15 border border-white/10 rounded-2xl p-3.5 flex flex-col justify-between min-h-[126px] transition">
+                <div>
+                  <div class="flex items-center justify-between">
+                    <h3 class="text-[13.5px] font-semibold text-white">Devis &amp; Verres</h3>
+                    <span class="px-1.5 py-0.5 rounded bg-studio-lime text-studio-espresso text-[9px] font-bold">2 offres</span>
+                  </div>
+                  <p class="text-[11px] text-white/70 leading-snug mt-1">
+                    Comparez vos tarifs monture + verres en Ariary
+                  </p>
+                </div>
+                <div class="flex items-center justify-between mt-3">
+                  <span class="w-7 h-7 rounded-full bg-white text-studio-espresso flex items-center justify-center">
+                    <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                      <rect x="4" y="5" width="16" height="15" rx="2"/>
+                      <path d="M8 3v4M16 3v4M4 10h16"/>
+                    </svg>
+                  </span>
+                  <span class="w-7 h-7 rounded-full bg-white/15 flex items-center justify-center">
+                    <svg class="w-3.5 h-3.5 text-white" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                      <path d="M9 6l6 6-6 6" stroke-linecap="round" stroke-linejoin="round"/>
+                    </svg>
+                  </span>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Section Bas : Conseillé pour vous -->
+          <div class="px-5 pt-5">
+            <div class="flex items-end justify-between mb-3.5">
+              <div>
+                <h2 class="text-[17px] font-bold text-studio-espresso tracking-tight">Conseillé pour vous</h2>
+                <p class="text-[11.5px] text-studio-taupe flex items-center gap-1.5 mt-0.5">
+                  <span>Selon votre morphologie :</span>
+                  <button onclick="navigate('scan')" class="font-semibold text-studio-emerald underline decoration-studio-emerald/40">
+                    ${shapeObj.label}
+                  </button>
+                </p>
+              </div>
+              <button onclick="navigate('catalogue')" class="px-3 py-1 rounded-full bg-white border border-black/10 text-[11px] font-semibold text-studio-espresso hover:bg-studio-sand transition">
+                Tout voir
+              </button>
+            </div>
+
+            <!-- Grille 2 colonnes de montures recommandées -->
+            <div class="grid grid-cols-2 gap-3.5">
+              ${recommendedFrames.map(frame => renderFrameCard(frame)).join('')}
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    function renderFrameCard(frame) {
+      const score = getCompatibilityScore(frame, state.user.faceShape);
+      const isFav = state.favorites.includes(frame.id);
+
+      return `
+        <div onclick="navigate('detail', { frameId: '${frame.id}' })" class="cursor-pointer bg-white rounded-[22px] p-2.5 shadow-soft border border-black/[0.04] flex flex-col justify-between group transition hover:-translate-y-0.5">
+          <div>
+            <!-- Visuel studio fond crème -->
+            <div class="relative bg-studio-sand/70 rounded-[16px] h-28 flex items-center justify-center p-3 mb-2.5 overflow-hidden">
+              <span class="absolute top-2 left-2 px-2 py-0.5 rounded-full bg-studio-espresso text-studio-lime text-[10px] font-semibold">
+                ${score}% adapté
+              </span>
+              <button onclick="event.stopPropagation(); toggleFavorite('${frame.id}')" class="absolute top-2 right-2 w-7 h-7 rounded-full bg-white/90 flex items-center justify-center shadow-sm text-studio-espresso hover:scale-105 transition">
+                <svg class="w-3.5 h-3.5 ${isFav ? 'fill-red-500 text-red-500' : 'text-studio-espresso'}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                  <path d="M12 20.5s-7-4.5-9-9.2C1.4 7.6 4.2 4.5 7.6 4.5c1.9 0 3.5 1 4.4 2.4.9-1.4 2.5-2.4 4.4-2.4 3.4 0 6.2 3.1 4.6 6.8-2 4.7-9 9.2-9 9.2z"/>
+                </svg>
+              </button>
+              <div class="w-full transform group-hover:scale-105 transition duration-300">
+                ${renderGlassesSVG(frame, 0)}
+              </div>
+            </div>
+
+            <div class="px-1">
+              <div class="text-[10px] font-medium text-studio-taupe uppercase tracking-wider">${frame.brand}</div>
+              <h3 class="text-[14px] font-bold text-studio-espresso leading-snug">${frame.name}</h3>
+            </div>
+          </div>
+
+          <div class="px-1 mt-1.5 flex items-baseline gap-1.5">
+            <span class="font-mono text-[13px] font-semibold text-studio-espresso">${formatAriary(frame.priceMga)}</span>
+            ${frame.oldPriceMga ? `<span class="font-mono text-[10px] text-studio-taupe line-through">${formatAriary(frame.oldPriceMga)}</span>` : ''}
+          </div>
+        </div>
+      `;
+    }
+
+    function toggleFavorite(frameId) {
+      if (state.favorites.includes(frameId)) {
+        state.favorites = state.favorites.filter(id => id !== frameId);
+        showToast('Retiré de vos favoris');
+      } else {
+        state.favorites.push(frameId);
+        showToast('Ajouté à vos montures sauvegardées', 'emerald');
+      }
+      render();
+    }
+
+    function showPartnersModal() {
+      showToast('4 opticiens partenaires actifs à Antananarivo : Analakely, Ankorondrano, Ivandry, Antaninarenina', 'emerald');
+    }
+
+    /* ----------------------------------------------------------------------------
+       ÉCRAN 2 : SCAN MORPHOLOGIE & SÉLECTEUR MANUEL (FALLBACK)
+       ---------------------------------------------------------------------------- */
+    function renderScan() {
+      const currentShape = FACE_SHAPES[state.user.faceShape];
+
+      return `
+        <div class="screen-enter px-5 pt-2 pb-6">
+          <!-- En-tête -->
+          <div class="flex items-center justify-between mb-4">
+            <button onclick="navigate('home')" class="w-9 h-9 rounded-full bg-white border border-black/10 flex items-center justify-center">
+              <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <path d="M15 18l-6-6 6-6" stroke-linecap="round" stroke-linejoin="round"/>
+              </svg>
+            </button>
+            <div class="text-center">
+              <span class="text-[11px] font-semibold uppercase tracking-widest text-studio-emerald">Précision Optique</span>
+              <h1 class="text-[16px] font-bold text-studio-espresso">Analyse Morphologique</h1>
+            </div>
+            <div class="w-9"></div>
+          </div>
+
+          <!-- Viseur Caméra / Repères géométriques -->
+          <div class="relative rounded-[28px] overflow-hidden bg-[#231F1C] h-[310px] mb-4 shadow-md border border-black/10">
+            <img 
+              src="https://images.unsplash.com/photo-1534528741775-53994a69daeb?auto=format&fit=crop&w=700&q=85" 
+              alt="Visage calibré"
+              onerror="this.src='https://placehold.co/400x350/2B2520/F6F3EC?text=Cadre+Optique'"
+              class="w-full h-full object-cover opacity-80"
+            />
+            <div class="absolute inset-0 bg-gradient-to-t from-black/75 via-transparent to-black/30"></div>
+
+            <!-- Guide Ovale Optique & Repères -->
+            <div class="absolute inset-0 flex items-center justify-center">
+              <div class="relative w-44 h-60 rounded-[999px] border-2 border-dashed border-studio-lime/90 flex items-center justify-center">
+                <!-- Ligne d'analyse -->
+                <div class="scan-line w-40 h-[1.5px] bg-studio-lime shadow-[0_0_8px_#D9F24F]"></div>
+                <!-- Points repères (front, pommettes, pupilles) -->
+                <span class="absolute top-3 left-1/2 -translate-x-1/2 w-2 h-2 rounded-full bg-studio-lime"></span>
+                <span class="absolute top-24 left-8 w-2 h-2 rounded-full bg-white ring-2 ring-studio-lime"></span>
+                <span class="absolute top-24 right-8 w-2 h-2 rounded-full bg-white ring-2 ring-studio-lime"></span>
+                <span class="absolute bottom-3 left-1/2 -translate-x-1/2 w-2 h-2 rounded-full bg-studio-lime"></span>
+              </div>
+            </div>
+
+            <!-- Indicateurs biométriques discrets -->
+            <div class="absolute top-3 left-3 right-3 flex justify-between text-[10px] font-mono text-white/90">
+              <span class="px-2.5 py-1 rounded-full bg-black/50 backdrop-blur-sm">Écart pupillaire : ${currentShape.ratios.pupilles}</span>
+              <span class="px-2.5 py-1 rounded-full bg-studio-emerald/90 text-white">Local • Hors-ligne</span>
+            </div>
+
+            <!-- Bouton déclencheur scan -->
+            <div class="absolute bottom-3 left-3 right-3 flex items-center justify-between">
+              <span class="text-[11px] text-white/85 pl-2">Placez votre visage face caméra</span>
+              <button onclick="triggerSimulatedScan()" class="px-4 py-2 rounded-full bg-studio-lime hover:bg-studio-limeHover text-studio-espresso font-semibold text-xs shadow-md transition active:scale-95">
+                Recalculer les mesures
+              </button>
+            </div>
+          </div>
+
+          <!-- Carte Résultat & Conseil Opticien -->
+          <div class="bg-white rounded-[24px] p-4 shadow-soft border border-black/5 mb-4">
+            <div class="flex items-center justify-between mb-2">
+              <span class="px-2.5 py-1 rounded-full bg-studio-emeraldLight text-studio-emerald text-[11px] font-semibold">
+                Morphologie détectée
+              </span>
+              <span class="font-mono text-[11px] text-studio-taupe">Indice de confiance 98%</span>
+            </div>
+            <h2 class="font-serif text-[30px] leading-tight text-studio-espresso mb-1">${currentShape.label}</h2>
+            <p class="text-xs text-studio-taupe leading-relaxed mb-3">
+              ${currentShape.advice}
+            </p>
+
+            <!-- Ratios mesurés -->
+            <div class="grid grid-cols-3 gap-2 pt-2.5 border-t border-black/5 text-center">
+              <div class="bg-studio-cream rounded-xl py-2 px-1">
+                <div class="text-[10px] text-studio-taupe">Front</div>
+                <div class="font-mono text-xs font-semibold text-studio-espresso">${currentShape.ratios.front}</div>
+              </div>
+              <div class="bg-studio-cream rounded-xl py-2 px-1">
+                <div class="text-[10px] text-studio-taupe">Pommettes</div>
+                <div class="font-mono text-xs font-semibold text-studio-espresso">${currentShape.ratios.pommettes}</div>
+              </div>
+              <div class="bg-studio-cream rounded-xl py-2 px-1">
+                <div class="text-[10px] text-studio-taupe">Mâchoire</div>
+                <div class="font-mono text-xs font-semibold text-studio-espresso">${currentShape.ratios.machoire}</div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Sélecteur Manuel de secours (Cahier des charges : Fallback 1 clic) -->
+          <div class="mb-4">
+            <div class="flex items-center justify-between mb-2">
+              <span class="text-xs font-semibold text-studio-espresso">Ajuster manuellement ma morphologie</span>
+              <span class="text-[10px] text-studio-taupe">Sélection directe</span>
+            </div>
+            <div class="grid grid-cols-4 gap-2">
+              ${Object.values(FACE_SHAPES).map(s => {
+                const active = state.user.faceShape === s.id;
+                return `
+                  <button onclick="setFaceShape('${s.id}')" class="py-2.5 px-2 rounded-2xl border text-center transition ${active ? 'bg-studio-espresso text-studio-lime border-studio-espresso font-semibold shadow-sm' : 'bg-white text-studio-espresso border-black/10 hover:bg-studio-sand'}">
+                    <div class="text-xs">${s.short}</div>
+                  </button>
+                `;
+              }).join('')}
+            </div>
+          </div>
+
+          <!-- CTA vers Catalogue filtré -->
+          <button onclick="enableCompatibleFilterAndGo()" class="w-full py-3.5 px-5 rounded-full bg-studio-espresso text-white font-semibold text-sm flex items-center justify-center gap-2 shadow-md hover:bg-studio-mocha transition">
+            <span>Voir les montures conseillées</span>
+            <svg class="w-4 h-4 text-studio-lime" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <path d="M5 12h14M13 6l6 6-6 6" stroke-linecap="round" stroke-linejoin="round"/>
+            </svg>
+          </button>
+        </div>
+      `;
+    }
+
+    function setFaceShape(shapeId) {
+      state.user.faceShape = shapeId;
+      showToast(`Morphologie mise à jour : ${FACE_SHAPES[shapeId].label}`, 'emerald');
+      render();
+    }
+
+    function triggerSimulatedScan() {
+      const shapes = Object.keys(FACE_SHAPES);
+      const next = shapes[(shapes.indexOf(state.user.faceShape) + 1) % shapes.length];
+      state.user.faceShape = next;
+      showToast(`Mesures recalibrées : ${FACE_SHAPES[next].label} identifié`, 'lime');
+      render();
+    }
+
+    function enableCompatibleFilterAndGo() {
+      state.filters.onlyCompatible = true;
+      navigate('catalogue');
+    }
+
+    /* ----------------------------------------------------------------------------
+       ÉCRAN 3 : CATALOGUE FILTRABLE
+       ---------------------------------------------------------------------------- */
+    function renderCatalogue() {
+      const filteredFrames = FRAMES.filter(f => {
+        if (state.filters.category !== 'all' && f.category !== state.filters.category) return false;
+        if (state.filters.onlyCompatible && !f.recommendedFor.includes(state.user.faceShape)) return false;
+        if (f.priceMga > state.filters.maxPrice) return false;
+        if (state.filters.search.trim() !== '') {
+          const q = state.filters.search.toLowerCase();
+          return f.name.toLowerCase().includes(q) || f.brand.toLowerCase().includes(q) || f.material.toLowerCase().includes(q);
+        }
+        return true;
+      });
+
+      const categories = [
+        { id: 'all', label: 'Toutes' },
+        { id: 'vue', label: 'Vue' },
+        { id: 'soleil', label: 'Soleil' },
+        { id: 'sport', label: 'Sport' },
+        { id: 'enfant', label: 'Enfant' }
+      ];
+
+      return `
+        <div class="screen-enter px-5 pt-2 pb-6">
+          <div class="flex items-center justify-between mb-3">
+            <div>
+              <h1 class="text-[20px] font-bold text-studio-espresso tracking-tight">Catalogue Optique</h1>
+              <p class="text-[11.5px] text-studio-taupe">${filteredFrames.length} monture(s) disponible(s) à Tana</p>
+            </div>
+            <button onclick="navigate('scan')" class="px-3 py-1.5 rounded-full bg-studio-emeraldLight text-studio-emerald text-[11px] font-semibold">
+              ${FACE_SHAPES[state.user.faceShape].label}
+            </button>
+          </div>
+
+          <!-- Barre de recherche -->
+          <div class="relative mb-3">
+            <svg class="w-4 h-4 text-studio-taupe absolute left-3.5 top-1/2 -translate-y-1/2" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <circle cx="11" cy="11" r="7"/>
+              <path d="M20 20l-3.5-3.5" stroke-linecap="round"/>
+            </svg>
+            <input 
+              type="text" 
+              value="${state.filters.search}"
+              oninput="updateSearchFilter(this.value)"
+              placeholder="Modèle, matière (acétate, titane)..." 
+              class="w-full pl-10 pr-4 py-2.5 rounded-2xl bg-white border border-black/10 text-xs text-studio-espresso placeholder:text-studio-taupe focus:outline-none focus:border-studio-espresso"
+            />
+          </div>
+
+          <!-- Chips catégories -->
+          <div class="flex items-center gap-2 overflow-x-auto no-scrollbar pb-2 mb-3">
+            ${categories.map(c => {
+              const active = state.filters.category === c.id;
+              return `
+                <button onclick="setCategoryFilter('${c.id}')" class="px-3.5 py-1.5 rounded-full text-xs font-medium whitespace-nowrap transition ${active ? 'bg-studio-espresso text-white' : 'bg-white text-studio-espresso border border-black/10'}">
+                  ${c.label}
+                </button>
+              `;
+            }).join('')}
+          </div>
+
+          <!-- Panneau Filtres Morphologie & Budget Ariary -->
+          <div class="bg-white rounded-2xl p-3.5 border border-black/5 shadow-soft mb-4 space-y-3">
+            <!-- Toggle Compatible avec mon visage -->
+            <div class="flex items-center justify-between">
+              <span class="text-xs font-medium text-studio-espresso">Compatible avec mon visage</span>
+              <button onclick="toggleCompatibleFilter()" class="w-11 h-6 rounded-full transition p-0.5 ${state.filters.onlyCompatible ? 'bg-studio-emerald' : 'bg-black/15'}">
+                <div class="w-5 h-5 rounded-full bg-white shadow transform transition ${state.filters.onlyCompatible ? 'translate-x-5' : 'translate-x-0'}"></div>
+              </button>
+            </div>
+
+            <!-- Budget Slider MGA -->
+            <div class="pt-2 border-t border-black/5">
+              <div class="flex items-center justify-between text-xs mb-1.5">
+                <span class="text-studio-taupe">Budget monture max</span>
+                <span class="font-mono font-semibold text-studio-espresso">${formatAriary(state.filters.maxPrice)}</span>
+              </div>
+              <input 
+                type="range" 
+                min="80000" 
+                max="500000" 
+                step="10000" 
+                value="${state.filters.maxPrice}"
+                oninput="updateBudgetFilter(this.value)"
+                class="w-full"
+              />
+            </div>
+          </div>
+
+          <!-- Grille Résultats -->
+          ${filteredFrames.length > 0 ? `
+            <div class="grid grid-cols-2 gap-3.5">
+              ${filteredFrames.map(frame => renderFrameCard(frame)).join('')}
+            </div>
+          ` : `
+            <div class="bg-white rounded-3xl p-8 text-center border border-black/5">
+              <p class="text-sm font-semibold text-studio-espresso mb-1">Aucune monture trouvée</p>
+              <p class="text-xs text-studio-taupe mb-4">Essayez d'élargir votre budget en Ariary ou de réinitialiser les filtres.</p>
+              <button onclick="resetFilters()" class="px-4 py-2 rounded-full bg-studio-espresso text-white text-xs font-semibold">
+                Réinitialiser les filtres
+              </button>
+            </div>
+          `}
+        </div>
+      `;
+    }
+
+    function updateSearchFilter(val) {
+      state.filters.search = val;
+      render();
+    }
+    function setCategoryFilter(cat) {
+      state.filters.category = cat;
+      render();
+    }
+    function toggleCompatibleFilter() {
+      state.filters.onlyCompatible = !state.filters.onlyCompatible;
+      render();
+    }
+    function updateBudgetFilter(val) {
+      state.filters.maxPrice = parseInt(val, 10);
+      render();
+    }
+    function resetFilters() {
+      state.filters = { search: '', category: 'all', onlyCompatible: false, maxPrice: 500000 };
+      render();
+    }
+
+    /* ----------------------------------------------------------------------------
+       ÉCRAN 4 : DÉTAIL MONTURE (FIDÈLE À L'ÉCRAN 3 DE L'IMAGE DE RÉFÉRENCE)
+       ---------------------------------------------------------------------------- */
+    function renderFrameDetail() {
+      const frame = FRAMES.find(f => f.id === state.selectedFrameId) || FRAMES[0];
+      const activeColor = frame.colors[state.selectedColorIndex] || frame.colors[0];
+      const score = getCompatibilityScore(frame, state.user.faceShape);
+      const isFav = state.favorites.includes(frame.id);
+      const availableOpticians = OPTICIANS.filter(o => frame.opticianIds.includes(o.id));
+
+      return `
+        <div class="screen-enter min-h-full bg-white flex flex-col justify-between">
+          <div>
+            <!-- Zone Visuel Studio Crème (Haut) -->
+            <div class="relative bg-studio-cream pt-2 pb-6 px-5 rounded-b-[32px]">
+              <!-- Barre actions haut -->
+              <div class="flex items-center justify-between mb-4">
+                <button onclick="navigate('home')" class="w-10 h-10 rounded-full bg-white shadow-sm flex items-center justify-center text-studio-espresso">
+                  <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+                    <path d="M15 18l-6-6 6-6" stroke-linecap="round" stroke-linejoin="round"/>
+                  </svg>
+                </button>
+                <div class="flex items-center gap-2">
+                  <button onclick="showToast('Lien de la monture copié pour partage')" class="w-10 h-10 rounded-full bg-white shadow-sm flex items-center justify-center text-studio-espresso">
+                    <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                      <path d="M4 12v7a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-7M12 3v12M8 7l4-4 4 4" stroke-linecap="round" stroke-linejoin="round"/>
+                    </svg>
+                  </button>
+                  <button onclick="toggleFavorite('${frame.id}')" class="w-10 h-10 rounded-full bg-white shadow-sm flex items-center justify-center">
+                    <svg class="w-4 h-4 ${isFav ? 'fill-red-500 text-red-500' : 'text-studio-espresso'}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                      <path d="M12 20.5s-7-4.5-9-9.2C1.4 7.6 4.2 4.5 7.6 4.5c1.9 0 3.5 1 4.4 2.4.9-1.4 2.5-2.4 4.4-2.4 3.4 0 6.2 3.1 4.6 6.8-2 4.7-9 9.2-9 9.2z"/>
+                    </svg>
+                  </button>
+                </div>
+              </div>
+
+              <!-- Visuel Monture HD SVG -->
+              <div class="py-5 px-4 flex items-center justify-center">
+                <div class="w-full max-w-[290px] transition-all duration-300">
+                  ${renderGlassesSVG(frame, state.selectedColorIndex)}
+                </div>
+              </div>
+
+              <!-- Badges bas du visuel : Compatibilité + Bouton Essayer -->
+              <div class="flex items-center justify-between gap-2 mt-2">
+                <div class="flex items-center gap-2 bg-white px-3 py-2 rounded-2xl shadow-sm border border-black/5">
+                  <span class="w-6 h-6 rounded-full bg-studio-lime flex items-center justify-center text-studio-espresso">
+                    <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+                      <circle cx="9" cy="10" r="1" fill="currentColor"/>
+                      <circle cx="15" cy="10" r="1" fill="currentColor"/>
+                      <path d="M9 15c1 .8 2 1 3 1s2-.2 3-1" stroke-linecap="round"/>
+                    </svg>
+                  </span>
+                  <div>
+                    <div class="text-[11px] font-bold text-studio-espresso leading-tight">${score}% adapté à votre visage</div>
+                    <div class="text-[10px] text-studio-taupe">Largeur idéale • Pont ajusté</div>
+                  </div>
+                </div>
+
+                <button onclick="openTryOn('${frame.id}')" class="px-4 py-2.5 rounded-full bg-studio-espresso hover:bg-studio-mocha text-white text-xs font-semibold flex items-center gap-1.5 shadow-md transition active:scale-95 shrink-0">
+                  <svg class="w-3.5 h-3.5 text-studio-lime" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/>
+                    <circle cx="12" cy="13" r="4"/>
+                  </svg>
+                  <span>Essayer</span>
+                </button>
+              </div>
+            </div>
+
+            <!-- Détails techniques & personnalisation (Bas) -->
+            <div class="px-5 pt-5 pb-24">
+              <div class="text-[10.5px] font-semibold uppercase tracking-wider text-studio-taupe mb-1">
+                ${availableOpticians[0]?.name || 'OptiMada'} • ${frame.material}
+              </div>
+
+              <div class="flex items-baseline justify-between mb-2">
+                <h1 class="text-[24px] font-bold text-studio-espresso tracking-tight">${frame.name}</h1>
+                <div class="text-right">
+                  <span class="font-mono text-[18px] font-bold text-studio-espresso">${formatAriary(frame.priceMga)}</span>
+                  ${frame.oldPriceMga ? `<div class="font-mono text-[11px] text-studio-taupe line-through">${formatAriary(frame.oldPriceMga)}</div>` : ''}
+                </div>
+              </div>
+
+              <!-- Note & Badge Verres adaptables -->
+              <div class="flex items-center gap-2 mb-5">
+                <div class="flex items-center text-amber-500 text-xs">
+                  ★★★★★
+                </div>
+                <span class="text-xs font-semibold text-studio-espresso">${frame.rating}</span>
+                <span class="text-xs text-studio-taupe">• ${frame.reviews} avis</span>
+                <span class="ml-1 px-2.5 py-0.5 rounded-full bg-studio-lime text-studio-espresso text-[10px] font-bold">
+                  Verres sur devis
+                </span>
+              </div>
+
+              <!-- Sélecteur de Coloris -->
+              <div class="mb-5">
+                <div class="text-xs text-studio-taupe mb-2">
+                  Coloris : <strong class="text-studio-espresso">${activeColor.name}</strong>
+                </div>
+                <div class="flex items-center gap-3">
+                  ${frame.colors.map((c, idx) => {
+                    const active = idx === state.selectedColorIndex;
+                    return `
+                      <button onclick="selectFrameColor(${idx})" class="w-9 h-9 rounded-full flex items-center justify-center transition ${active ? 'ring-2 ring-offset-2 ring-studio-espresso scale-105' : 'opacity-80 hover:opacity-100'}" title="${c.name}">
+                        <span class="w-7 h-7 rounded-full border border-black/15" style="background-color: ${c.hex};"></span>
+                      </button>
+                    `;
+                  }).join('')}
+                </div>
+              </div>
+
+              <!-- Sélecteur de Taille -->
+              <div class="mb-5">
+                <div class="flex items-center justify-between text-xs mb-2">
+                  <span class="text-studio-taupe">Taille : <strong class="text-studio-espresso">${state.selectedSize} conseillée</strong></span>
+                  <span class="text-[11px] font-medium text-studio-emerald">Guide des cotes</span>
+                </div>
+                <div class="grid grid-cols-3 gap-2">
+                  ${Object.entries(frame.dimensions).map(([sizeKey, dims]) => {
+                    const active = state.selectedSize === sizeKey;
+                    return `
+                      <button onclick="selectFrameSize('${sizeKey}')" class="py-2.5 px-2 rounded-full border text-center transition ${active ? 'bg-studio-espresso text-white border-studio-espresso shadow-sm' : 'bg-studio-cream text-studio-espresso border-transparent hover:border-black/15'}">
+                        <span class="text-xs font-bold mr-1">${sizeKey}</span>
+                        <span class="font-mono text-[10px] ${active ? 'text-white/75' : 'text-studio-taupe'}">${dims}</span>
+                      </button>
+                    `;
+                  }).join('')}
+                </div>
+              </div>
+
+              <!-- Disponibilité Opticiens Partenaires à Tana -->
+              <div class="bg-studio-cream rounded-2xl p-3.5 border border-black/5">
+                <div class="text-[11px] font-semibold text-studio-espresso mb-2 flex items-center justify-between">
+                  <span>En stock chez nos opticiens partenaires</span>
+                  <span class="text-studio-emerald">${availableOpticians.length} boutiques</span>
+                </div>
+                <div class="space-y-1.5">
+                  ${availableOpticians.map(opt => `
+                    <div class="flex items-center justify-between text-[11px] text-studio-taupe">
+                      <span class="font-medium text-studio-espresso">• ${opt.name}</span>
+                      <span class="text-[10px] bg-white px-2 py-0.5 rounded-full border border-black/5">Délai ${opt.delay}</span>
+                    </div>
+                  `).join('')}
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Barre d'action fixe en bas -->
+          <div class="fixed bottom-0 left-0 right-0 max-w-[382px] mx-auto bg-white/95 backdrop-blur-md border-t border-black/5 px-5 py-3.5 flex items-center gap-3 z-30">
+            <button onclick="openTryOn('${frame.id}')" class="w-12 h-12 rounded-full bg-studio-cream hover:bg-studio-sand flex items-center justify-center text-studio-espresso border border-black/10 shrink-0" title="Essayer en virtuel">
+              <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/>
+                <circle cx="12" cy="13" r="4"/>
+              </svg>
+            </button>
+            <button onclick="startQuoteFromFrame('${frame.id}')" class="flex-1 py-3.5 px-5 rounded-full bg-studio-espresso hover:bg-studio-mocha text-white font-semibold text-xs sm:text-sm flex items-center justify-center gap-2 shadow-lg transition active:scale-[0.99]">
+              <span>Demander un devis</span>
+              <span class="text-studio-lime font-mono">• ${formatAriary(frame.priceMga)}</span>
+            </button>
+          </div>
+        </div>
+      `;
+    }
+
+    function selectFrameColor(idx) {
+      state.selectedColorIndex = idx;
+      render();
+    }
+    function selectFrameSize(size) {
+      state.selectedSize = size;
+      render();
+    }
+    function openTryOn(frameId) {
+      state.selectedFrameId = frameId;
+      navigate('tryon');
+    }
+    function startQuoteFromFrame(frameId) {
+      state.quoteDraft.frameId = frameId;
+      navigate('quoteRequest');
+    }
+
+    /* ----------------------------------------------------------------------------
+       ÉCRAN 5 : ESSAYAGE VIRTUEL AJUSTABLE (TRY-ON)
+       ---------------------------------------------------------------------------- */
+    function renderTryOn() {
+      const frame = FRAMES.find(f => f.id === state.selectedFrameId) || FRAMES[0];
+      const scaleFactor = state.tryOn.scale / 100;
+
+      return `
+        <div class="screen-enter min-h-full bg-[#1C1B18] text-white flex flex-col justify-between">
+          <!-- En-tête sombre -->
+          <div class="flex items-center justify-between px-5 pt-2 pb-3">
+            <button onclick="navigate('detail', { frameId: '${frame.id}' })" class="w-9 h-9 rounded-full bg-white/10 flex items-center justify-center">
+              <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <path d="M15 18l-6-6 6-6" stroke-linecap="round" stroke-linejoin="round"/>
+              </svg>
+            </button>
+            <div class="text-center">
+              <div class="text-xs font-bold">${frame.name}</div>
+              <div class="text-[10px] text-white/60">${formatAriary(frame.priceMga)} • Ajustement précis</div>
+            </div>
+            <button onclick="resetTryOn()" class="px-3 py-1 rounded-full bg-white/10 text-[10px] font-medium">
+              Centrer
+            </button>
+          </div>
+
+          <!-- Zone Portrait + Superposition Monture -->
+          <div class="relative mx-4 rounded-[28px] overflow-hidden h-[370px] bg-[#2B2520] border border-white/10 shadow-xl">
+            <img 
+              src="https://images.unsplash.com/photo-1531746020798-e6953c6e8e04?auto=format&fit=crop&w=700&q=85" 
+              alt="Portrait essayage"
+              onerror="this.src='https://placehold.co/400x450/2B2520/F6F3EC?text=Apercu+Essayage'"
+              class="w-full h-full object-cover object-top"
+            />
+            <!-- Overlay Monture interactive -->
+            <div 
+              class="absolute left-1/2 top-[38%] -translate-x-1/2 -translate-y-1/2 w-[178px] pointer-events-none transition-transform duration-75"
+              style="transform: translate(-50%, calc(-50% + ${state.tryOn.offsetY}px)) scale(${scaleFactor}) rotate(${state.tryOn.tilt}deg);"
+            >
+              ${renderGlassesSVG(frame, state.selectedColorIndex)}
+            </div>
+
+            <!-- Repère pupillaire discret -->
+            <div class="absolute bottom-3 left-3 px-3 py-1 rounded-full bg-black/55 backdrop-blur-md text-[10px] text-white/90 font-mono">
+              Taille ${state.selectedSize} • Échelle ${state.tryOn.scale}%
+            </div>
+          </div>
+
+          <!-- Contrôles d'ajustement manuel (US6) + Carrousel montures -->
+          <div class="px-5 pt-4 pb-6 space-y-4">
+            <!-- 3 Sliders de précision -->
+            <div class="bg-white/8 rounded-2xl p-3.5 border border-white/10 space-y-2.5">
+              <div class="flex items-center gap-3">
+                <span class="text-[11px] text-white/75 w-16">Largeur</span>
+                <input type="range" min="80" max="125" value="${state.tryOn.scale}" oninput="updateTryOnParam('scale', this.value)" class="flex-1"/>
+                <span class="font-mono text-[10px] w-9 text-right">${state.tryOn.scale}%</span>
+              </div>
+              <div class="flex items-center gap-3">
+                <span class="text-[11px] text-white/75 w-16">Hauteur Y</span>
+                <input type="range" min="-25" max="25" value="${state.tryOn.offsetY}" oninput="updateTryOnParam('offsetY', this.value)" class="flex-1"/>
+                <span class="font-mono text-[10px] w-9 text-right">${state.tryOn.offsetY}px</span>
+              </div>
+              <div class="flex items-center gap-3">
+                <span class="text-[11px] text-white/75 w-16">Inclinaison</span>
+                <input type="range" min="-12" max="12" value="${state.tryOn.tilt}" oninput="updateTryOnParam('tilt', this.value)" class="flex-1"/>
+                <span class="font-mono text-[10px] w-9 text-right">${state.tryOn.tilt}°</span>
+              </div>
+            </div>
+
+            <!-- Carrousel horizontal des montures -->
+            <div class="flex items-center gap-2.5 overflow-x-auto no-scrollbar py-1">
+              ${FRAMES.map(f => {
+                const active = f.id === frame.id;
+                return `
+                  <button onclick="switchTryOnFrame('${f.id}')" class="shrink-0 w-20 p-2 rounded-2xl border transition ${active ? 'bg-studio-cream border-studio-lime ring-2 ring-studio-lime' : 'bg-white/10 border-white/10'}">
+                    <div class="h-8 flex items-center justify-center mb-1">
+                      ${renderGlassesSVG(f, 0)}
+                    </div>
+                    <div class="text-[10px] font-semibold truncate ${active ? 'text-studio-espresso' : 'text-white'}">${f.name}</div>
+                  </button>
+                `;
+              }).join('')}
+            </div>
+
+            <!-- Action Capture & Devis -->
+            <button onclick="captureTryOnAndQuote()" class="w-full py-3.5 px-5 rounded-full bg-studio-lime hover:bg-studio-limeHover text-studio-espresso font-bold text-xs sm:text-sm flex items-center justify-center gap-2 shadow-lg transition active:scale-[0.99]">
+              <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+                <circle cx="12" cy="12" r="9"/>
+                <circle cx="12" cy="12" r="3" fill="currentColor"/>
+              </svg>
+              <span>Capturer &amp; Joindre à ma demande de devis</span>
+            </button>
+          </div>
+        </div>
+      `;
+    }
+
+    function updateTryOnParam(key, val) {
+      state.tryOn[key] = parseInt(val, 10);
+      render();
+    }
+    function resetTryOn() {
+      state.tryOn = { scale: 100, offsetY: 0, tilt: 0, captured: false };
+      render();
+    }
+    function switchTryOnFrame(frameId) {
+      state.selectedFrameId = frameId;
+      state.selectedColorIndex = 0;
+      render();
+    }
+    function captureTryOnAndQuote() {
+      state.quoteDraft.frameId = state.selectedFrameId;
+      state.quoteDraft.hasTryOnPhoto = true;
+      showToast('Photo d’essayage capturée et compressée (240 Ko)', 'emerald');
+      navigate('quoteRequest');
+    }
+
+    /* ----------------------------------------------------------------------------
+       ÉCRAN 6 : DEMANDE DE DEVIS MULTI-OPTICIENS + UPLOAD ORDONNANCE
+       ---------------------------------------------------------------------------- */
+    function renderQuoteRequest() {
+      const frame = FRAMES.find(f => f.id === state.quoteDraft.frameId) || FRAMES[0];
+      const activeColor = frame.colors[state.selectedColorIndex] || frame.colors[0];
+
+      return `
+        <div class="screen-enter px-5 pt-2 pb-8">
+          <!-- En-tête -->
+          <div class="flex items-center justify-between mb-4">
+            <button onclick="navigate('detail', { frameId: '${frame.id}' })" class="w-9 h-9 rounded-full bg-white border border-black/10 flex items-center justify-center">
+              <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <path d="M15 18l-6-6 6-6" stroke-linecap="round" stroke-linejoin="round"/>
+              </svg>
+            </button>
+            <h1 class="text-[16px] font-bold text-studio-espresso">Demande de Devis</h1>
+            <div class="w-9"></div>
+          </div>
+
+          <!-- Récapitulatif Monture choisie -->
+          <div class="bg-white rounded-2xl p-3.5 border border-black/5 shadow-soft flex items-center gap-3.5 mb-4">
+            <div class="w-20 h-16 rounded-xl bg-studio-cream p-2 flex items-center justify-center shrink-0">
+              ${renderGlassesSVG(frame, state.selectedColorIndex)}
+            </div>
+            <div class="flex-1 min-w-0">
+              <div class="flex items-center justify-between">
+                <h2 class="text-sm font-bold text-studio-espresso truncate">${frame.name}</h2>
+                <span class="font-mono text-xs font-bold text-studio-espresso">${formatAriary(frame.priceMga)}</span>
+              </div>
+              <p class="text-[11px] text-studio-taupe">${activeColor.name} • Taille ${state.selectedSize}</p>
+              ${state.quoteDraft.hasTryOnPhoto ? `
+                <span class="inline-flex items-center gap-1 mt-1 px-2 py-0.5 rounded-full bg-studio-emeraldLight text-studio-emerald text-[10px] font-semibold">
+                  ✓ Photo d’essayage jointe
+                </span>
+              ` : ''}
+            </div>
+          </div>
+
+          <!-- Étape 1 : Ordonnance médicale (Simulation upload compressé < 300 Ko) -->
+          <div class="mb-4">
+            <label class="block text-xs font-bold text-studio-espresso mb-2">
+              1. Votre ordonnance ophtalmologique
+            </label>
+            ${state.quoteDraft.prescriptionFile ? `
+              <div class="bg-studio-emeraldLight border border-studio-emerald/20 rounded-2xl p-3.5 flex items-center justify-between">
+                <div class="flex items-center gap-3">
+                  <div class="w-10 h-10 rounded-xl bg-studio-emerald text-white flex items-center justify-center font-mono text-xs font-bold">
+                    JPG
+                  </div>
+                  <div>
+                    <div class="text-xs font-bold text-studio-espresso">${state.quoteDraft.prescriptionFile.name}</div>
+                    <div class="text-[10px] text-studio-emerald font-mono">Compressée : ${state.quoteDraft.prescriptionFile.size} • Prête</div>
+                  </div>
+                </div>
+                <button onclick="removePrescription()" class="text-xs text-studio-taupe hover:text-red-600 font-medium px-2">
+                  Changer
+                </button>
+              </div>
+            ` : `
+              <button onclick="simulatePrescriptionUpload()" class="w-full py-5 px-4 rounded-2xl border-2 border-dashed border-black/15 bg-white hover:bg-studio-sand/50 transition flex flex-col items-center justify-center text-center">
+                <div class="w-10 h-10 rounded-full bg-studio-cream flex items-center justify-center text-studio-espresso mb-2">
+                  <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <path d="M12 16V4M8 8l4-4 4 4" stroke-linecap="round" stroke-linejoin="round"/>
+                    <path d="M4 16v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2" stroke-linecap="round"/>
+                  </svg>
+                </div>
+                <span class="text-xs font-semibold text-studio-espresso">Importer ou photographier l’ordonnance</span>
+                <span class="text-[10.5px] text-studio-taupe mt-0.5">Compression automatique &lt; 300 Ko (optimisé 3G/4G)</span>
+              </button>
+            `}
+          </div>
+
+          <!-- Étape 2 : Sélection multi-opticiens (1 à 3) -->
+          <div class="mb-4">
+            <div class="flex items-center justify-between mb-2">
+              <label class="text-xs font-bold text-studio-espresso">2. Choisir jusqu'à 3 opticiens à Tana</label>
+              <span class="text-[11px] font-semibold text-studio-emerald">${state.quoteDraft.selectedOpticians.length}/3 sélectionnés</span>
+            </div>
+            <div class="space-y-2">
+              ${OPTICIANS.map(opt => {
+                const checked = state.quoteDraft.selectedOpticians.includes(opt.id);
+                return `
+                  <div onclick="toggleQuoteOptician('${opt.id}')" class="cursor-pointer rounded-2xl p-3 border transition flex items-center justify-between ${checked ? 'bg-white border-studio-espresso shadow-sm' : 'bg-white/60 border-black/10'}">
+                    <div>
+                      <div class="text-xs font-bold text-studio-espresso">${opt.name}</div>
+                      <div class="text-[10.5px] text-studio-taupe">${opt.district}</div>
+                    </div>
+                    <div class="w-5 h-5 rounded-full flex items-center justify-center border ${checked ? 'bg-studio-espresso border-studio-espresso text-studio-lime' : 'border-black/25'}">
+                      ${checked ? '<svg class="w-3 h-3" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><path d="M5 13l4 4L19 7" stroke-linecap="round" stroke-linejoin="round"/></svg>' : ''}
+                    </div>
+                  </div>
+                `;
+              }).join('')}
+            </div>
+          </div>
+
+          <!-- Étape 3 : Téléphone & Précisions -->
+          <div class="mb-6">
+            <label class="block text-xs font-bold text-studio-espresso mb-1.5">3. Téléphone de contact</label>
+            <input 
+              type="tel" 
+              value="${state.user.phone}"
+              onchange="state.user.phone = this.value"
+              class="w-full px-4 py-2.5 rounded-2xl bg-white border border-black/10 font-mono text-xs text-studio-espresso mb-2.5"
+            />
+            <textarea 
+              rows="2" 
+              oninput="state.quoteDraft.notes = this.value"
+              placeholder="Optionnel : préférence verres anti-reflets, photochromiques..."
+              class="w-full px-4 py-2.5 rounded-2xl bg-white border border-black/10 text-xs text-studio-espresso placeholder:text-studio-taupe focus:outline-none"
+            >${state.quoteDraft.notes}</textarea>
+          </div>
+
+          <!-- Bouton Envoi -->
+          <button onclick="submitNewQuote()" class="w-full py-3.5 px-5 rounded-full bg-studio-lime hover:bg-studio-limeHover text-studio-espresso font-bold text-sm shadow-lg transition active:scale-[0.99]">
+            Envoyer ma demande à ${state.quoteDraft.selectedOpticians.length} opticien(s)
+          </button>
+        </div>
+      `;
+    }
+
+    function simulatePrescriptionUpload() {
+      state.quoteDraft.prescriptionFile = {
+        name: 'ordonnance_dr_randria.jpg',
+        size: '218 Ko'
+      };
+      showToast('Ordonnance compressée (218 Ko) et chiffrée', 'emerald');
+      render();
+    }
+    function removePrescription() {
+      state.quoteDraft.prescriptionFile = null;
+      render();
+    }
+    function toggleQuoteOptician(optId) {
+      const idx = state.quoteDraft.selectedOpticians.indexOf(optId);
+      if (idx > -1) {
+        if (state.quoteDraft.selectedOpticians.length === 1) {
+          showToast('Sélectionnez au moins un opticien partenaire');
+          return;
+        }
+        state.quoteDraft.selectedOpticians.splice(idx, 1);
+      } else {
+        if (state.quoteDraft.selectedOpticians.length >= 3) {
+          showToast('Maximum 3 opticiens par demande comparative');
+          return;
+        }
+        state.quoteDraft.selectedOpticians.push(optId);
+      }
+      render();
+    }
+
+    function submitNewQuote() {
+      if (!state.quoteDraft.prescriptionFile) {
+        showToast('Veuillez importer votre ordonnance avant l’envoi');
+        return;
+      }
+
+      const frame = FRAMES.find(f => f.id === state.quoteDraft.frameId) || FRAMES[0];
+      const activeColor = frame.colors[state.selectedColorIndex] || frame.colors[0];
+      const newId = 'Q-' + Math.floor(2100 + Math.random() * 7800);
+
+      const newQuote = {
+        id: newId,
+        frameId: frame.id,
+        frameName: frame.name,
+        colorName: activeColor.name,
+        size: state.selectedSize,
+        clientName: state.user.name,
+        clientPhone: state.user.phone,
+        hasPrescription: true,
+        prescriptionSummary: state.quoteDraft.notes || 'OD: -1.50 | OG: -1.75 • Verres amincis demandés',
+        hasTryOn: state.quoteDraft.hasTryOnPhoto,
+        targetOpticianIds: [...state.quoteDraft.selectedOpticians],
+        status: 'pending',
+        acceptedResponseId: null,
+        reservationCode: null,
+        createdAt: 'À l’instant',
+        responses: []
+      };
+
+      state.quotes.unshift(newQuote);
+      state.selectedQuoteDetailId = newId;
+      state.quoteDraft.prescriptionFile = null;
+      state.quoteDraft.hasTryOnPhoto = false;
+
+      showToast('Demande envoyée ! Basculez en mode Opticien dans Profil pour la chiffrer.', 'emerald');
+      navigate('quotes');
+    }
+
+    /* ----------------------------------------------------------------------------
+       ÉCRAN 7 : SUIVI & COMPARATEUR DE DEVIS CLIENT + TICKET RÉSERVATION
+       ---------------------------------------------------------------------------- */
+    function renderQuotes() {
+      const selectedQuote = state.quotes.find(q => q.id === state.selectedQuoteDetailId) || state.quotes[0];
+
+      return `
+        <div class="screen-enter px-5 pt-2 pb-6">
+          <div class="flex items-center justify-between mb-4">
+            <div>
+              <h1 class="text-[20px] font-bold text-studio-espresso tracking-tight">Mes Devis &amp; Retraits</h1>
+              <p class="text-[11.5px] text-studio-taupe">Comparez les offres reçues des opticiens</p>
+            </div>
+            <button onclick="navigate('catalogue')" class="px-3 py-1.5 rounded-full bg-studio-espresso text-white text-[11px] font-semibold">
+              + Nouveau
+            </button>
+          </div>
+
+          <!-- Sélecteur si plusieurs demandes -->
+          ${state.quotes.length > 1 ? `
+            <div class="flex items-center gap-2 overflow-x-auto no-scrollbar pb-2 mb-3">
+              ${state.quotes.map(q => {
+                const active = q.id === selectedQuote.id;
+                return `
+                  <button onclick="selectQuoteTab('${q.id}')" class="px-3.5 py-2 rounded-2xl border text-left shrink-0 transition ${active ? 'bg-studio-espresso text-white border-studio-espresso' : 'bg-white text-studio-espresso border-black/10'}">
+                    <div class="text-xs font-bold">${q.frameName}</div>
+                    <div class="font-mono text-[10px] ${active ? 'text-studio-lime' : 'text-studio-taupe'}">${q.id} • ${q.status === 'accepted' ? 'Validé' : q.responses.length + ' offre(s)'}</div>
+                  </button>
+                `;
+              }).join('')}
+            </div>
+          ` : ''}
+
+          <!-- Carte Détail de la Demande Active -->
+          ${selectedQuote ? `
+            <div class="bg-white rounded-[24px] p-4 border border-black/5 shadow-soft mb-4">
+              <div class="flex items-center justify-between mb-3">
+                <span class="font-mono text-xs font-semibold text-studio-taupe">Dossier ${selectedQuote.id}</span>
+                ${renderStatusBadge(selectedQuote.status)}
+              </div>
+
+              <div class="flex items-center gap-3 pb-3 border-b border-black/5">
+                <div class="w-16 h-12 rounded-xl bg-studio-cream p-1.5 flex items-center justify-center">
+                  ${renderGlassesSVG(FRAMES.find(f => f.id === selectedQuote.frameId) || FRAMES[0], 0)}
+                </div>
+                <div>
+                  <h2 class="text-sm font-bold text-studio-espresso">${selectedQuote.frameName} • ${selectedQuote.colorName}</h2>
+                  <p class="text-[11px] text-studio-taupe">Taille ${selectedQuote.size} • Ordonnance jointe</p>
+                </div>
+              </div>
+
+              <!-- TICKET DE RÉSERVATION SI ACCEPTÉ -->
+              ${selectedQuote.status === 'accepted' ? `
+                <div class="mt-4 rounded-2xl bg-studio-emerald text-white p-4 relative overflow-hidden">
+                  <div class="flex items-center justify-between mb-2">
+                    <span class="text-[10px] uppercase tracking-widest text-studio-lime font-bold">Bon de retrait boutique</span>
+                    <span class="text-xs font-semibold">Validé</span>
+                  </div>
+                  <div class="font-mono text-[26px] font-bold tracking-wider text-white my-1">
+                    ${selectedQuote.reservationCode}
+                  </div>
+                  <p class="text-[11px] text-white/85 leading-snug mb-3">
+                    Présentez ce code chez <strong>${selectedQuote.responses.find(r => r.id === selectedQuote.acceptedResponseId)?.opticianName}</strong> pour lancer le montage de vos verres.
+                  </p>
+                  <div class="flex items-center justify-between pt-2.5 border-t border-white/15 text-[11px]">
+                    <span>Total convenu :</span>
+                    <span class="font-mono font-bold text-studio-lime">
+                      ${formatAriary(selectedQuote.responses.find(r => r.id === selectedQuote.acceptedResponseId)?.totalPriceMga || 0)}
+                    </span>
+                  </div>
+                </div>
+              ` : ''}
+
+              <!-- COMPARATEUR DES RÉPONSES OPTICIENS -->
+              <div class="mt-4">
+                <h3 class="text-xs font-bold text-studio-espresso mb-2.5">
+                  Réponses des opticiens (${selectedQuote.responses.length}/${selectedQuote.targetOpticianIds.length})
+                </h3>
+
+                ${selectedQuote.responses.length === 0 ? `
+                  <div class="rounded-2xl bg-studio-cream p-4 text-center">
+                    <p class="text-xs font-semibold text-studio-espresso mb-1">En attente de chiffrage</p>
+                    <p class="text-[11px] text-studio-taupe mb-3">
+                      Vos opticiens analysent votre ordonnance. Pour tester leur réponse immédiatement, basculez en vue Opticien.
+                    </p>
+                    <button onclick="quickSwitchRole()" class="px-3.5 py-2 rounded-full bg-studio-emerald text-white text-xs font-semibold">
+                      Simuler la réponse opticien →
+                    </button>
+                  </div>
+                ` : `
+                  <div class="space-y-3">
+                    ${selectedQuote.responses.map(resp => {
+                      const isChosen = selectedQuote.acceptedResponseId === resp.id;
+                      return `
+                        <div class="rounded-2xl p-3.5 border transition ${isChosen ? 'bg-studio-emeraldLight/60 border-studio-emerald' : 'bg-studio-cream/60 border-black/10'}">
+                          <div class="flex items-start justify-between mb-2">
+                            <div>
+                              <div class="text-xs font-bold text-studio-espresso">${resp.opticianName}</div>
+                              <div class="text-[10px] text-studio-taupe">${resp.district} • Prêt sous ${resp.deliveryDays}j</div>
+                            </div>
+                            <div class="text-right">
+                              <div class="font-mono text-sm font-bold text-studio-espresso">${formatAriary(resp.totalPriceMga)}</div>
+                              <div class="text-[9.5px] text-studio-taupe">Monture + Verres</div>
+                            </div>
+                          </div>
+
+                          <!-- Détail Monture vs Verres -->
+                          <div class="grid grid-cols-2 gap-2 text-[10.5px] bg-white rounded-xl p-2 mb-2.5 border border-black/5">
+                            <div class="flex justify-between">
+                              <span class="text-studio-taupe">Monture :</span>
+                              <span class="font-mono font-semibold">${formatAriary(resp.framePriceMga)}</span>
+                            </div>
+                            <div class="flex justify-between">
+                              <span class="text-studio-taupe">Verres :</span>
+                              <span class="font-mono font-semibold">${formatAriary(resp.lensesPriceMga)}</span>
+                            </div>
+                          </div>
+
+                          ${resp.comment ? `<p class="text-[11px] text-studio-taupe italic mb-3">« ${resp.comment} »</p>` : ''}
+
+                          ${selectedQuote.status !== 'accepted' ? `
+                            <button onclick="acceptQuoteResponse('${selectedQuote.id}', '${resp.id}')" class="w-full py-2.5 px-4 rounded-full bg-studio-espresso hover:bg-studio-mocha text-white text-xs font-semibold flex items-center justify-center gap-1.5 transition">
+                              <span>Accepter cette offre</span>
+                              <span class="text-studio-lime">→</span>
+                            </button>
+                          ` : isChosen ? `
+                            <div class="text-center text-[11px] font-bold text-studio-emerald">✓ Offre retenue</div>
+                          ` : ''}
+                        </div>
+                      `;
+                    }).join('')}
+                  </div>
+                `}
+              </div>
+            </div>
+          ` : ''}
+        </div>
+      `;
+    }
+
+    function renderStatusBadge(status) {
+      if (status === 'accepted') {
+        return `<span class="px-2.5 py-0.5 rounded-full bg-studio-emerald text-white text-[10px] font-semibold">Validé • Retrait prêt</span>`;
+      }
+      if (status === 'quoted') {
+        return `<span class="px-2.5 py-0.5 rounded-full bg-studio-lime text-studio-espresso text-[10px] font-bold">Offres reçues</span>`;
+      }
+      return `<span class="px-2.5 py-0.5 rounded-full bg-amber-100 text-amber-900 text-[10px] font-semibold">En attente</span>`;
+    }
+
+    function selectQuoteTab(quoteId) {
+      state.selectedQuoteDetailId = quoteId;
+      render();
+    }
+
+    function acceptQuoteResponse(quoteId, responseId) {
+      const q = state.quotes.find(item => item.id === quoteId);
+      if (!q) return;
+      q.status = 'accepted';
+      q.acceptedResponseId = responseId;
+      q.reservationCode = 'OPT-' + Math.floor(1000 + Math.random() * 8999);
+      showToast(`Devis accepté ! Code de retrait ${q.reservationCode} généré.`, 'emerald');
+      render();
+    }
+
+    /* ----------------------------------------------------------------------------
+       ÉCRAN 8B : ESPACE PARTENAIRE OPTICIEN (MODE DÉMO SOUTENANCE)
+       ---------------------------------------------------------------------------- */
+    function renderPartnerQuotes() {
+      const optician = OPTICIANS.find(o => o.id === state.activeOpticianId) || OPTICIANS[0];
+      const incomingQuotes = state.quotes.filter(q => q.targetOpticianIds.includes(optician.id));
+
+      return `
+        <div class="screen-enter px-5 pt-2 pb-6">
+          <!-- Bandeau Partenaire Opticien -->
+          <div class="bg-studio-emerald text-white rounded-[24px] p-4 mb-4 shadow-sm">
+            <div class="flex items-center justify-between mb-1">
+              <span class="px-2 py-0.5 rounded bg-studio-lime text-studio-espresso text-[9.5px] font-bold uppercase">Espace Partenaire</span>
+              <button onclick="quickSwitchRole()" class="text-[11px] underline text-white/85">Retour Client</button>
+            </div>
+            <h1 class="text-base font-bold">${optician.name}</h1>
+            <p class="text-[11px] text-white/75">${optician.district}</p>
+          </div>
+
+          <h2 class="text-xs font-bold uppercase tracking-wider text-studio-taupe mb-3">
+            Demandes de devis clients (${incomingQuotes.length})
+          </h2>
+
+          <div class="space-y-4">
+            ${incomingQuotes.map(q => {
+              const myResp = q.responses.find(r => r.opticianId === optician.id);
+              return `
+                <div class="bg-white rounded-[22px] p-4 border border-black/5 shadow-soft">
+                  <div class="flex items-center justify-between mb-2">
+                    <span class="font-mono text-xs font-bold text-studio-espresso">${q.id} • ${q.clientName}</span>
+                    <span class="text-[10px] text-studio-taupe">${q.createdAt}</span>
+                  </div>
+
+                  <div class="bg-studio-cream rounded-xl p-2.5 mb-3 text-xs">
+                    <div class="font-bold text-studio-espresso">Monture : ${q.frameName} (${q.colorName}, Taille ${q.size})</div>
+                    <div class="text-[11px] text-studio-taupe mt-0.5">Ordonnance : ${q.prescriptionSummary}</div>
+                  </div>
+
+                  ${myResp ? `
+                    <div class="rounded-xl bg-studio-emeraldLight p-3 text-xs text-studio-emerald">
+                      <div class="font-bold">✓ Devis envoyé : ${formatAriary(myResp.totalPriceMga)}</div>
+                      <div class="text-[11px] mt-0.5">Monture ${formatAriary(myResp.framePriceMga)} + Verres ${formatAriary(myResp.lensesPriceMga)} (Délai ${myResp.deliveryDays}j)</div>
+                    </div>
+                  ` : `
+                    <form onsubmit="event.preventDefault(); submitOpticianReply('${q.id}', this)" class="space-y-2.5 pt-2 border-t border-black/5">
+                      <div class="grid grid-cols-2 gap-2">
+                        <div>
+                          <label class="block text-[10px] font-semibold text-studio-taupe mb-1">Prix Monture (Ar)</label>
+                          <input type="number" name="framePrice" value="180000" required class="w-full px-3 py-2 rounded-xl bg-studio-cream font-mono text-xs"/>
+                        </div>
+                        <div>
+                          <label class="block text-[10px] font-semibold text-studio-taupe mb-1">Prix Verres (Ar)</label>
+                          <input type="number" name="lensesPrice" value="105000" required class="w-full px-3 py-2 rounded-xl bg-studio-cream font-mono text-xs"/>
+                        </div>
+                      </div>
+                      <div class="grid grid-cols-3 gap-2">
+                        <div>
+                          <label class="block text-[10px] font-semibold text-studio-taupe mb-1">Délai (jours)</label>
+                          <input type="number" name="days" value="2" min="1" max="15" required class="w-full px-3 py-2 rounded-xl bg-studio-cream font-mono text-xs"/>
+                        </div>
+                        <div class="col-span-2">
+                          <label class="block text-[10px] font-semibold text-studio-taupe mb-1">Note opticien</label>
+                          <input type="text" name="comment" value="En stock, verres anti-reflets inclus." class="w-full px-3 py-2 rounded-xl bg-studio-cream text-xs"/>
+                        </div>
+                      </div>
+                      <button type="submit" class="w-full py-2.5 rounded-full bg-studio-espresso text-studio-lime font-bold text-xs shadow-sm">
+                        Envoyer le devis chiffré au client
+                      </button>
+                    </form>
+                  `}
+                </div>
+              `;
+            }).join('')}
+          </div>
+        </div>
+      `;
+    }
+
+    function submitOpticianReply(quoteId, form) {
+      const q = state.quotes.find(item => item.id === quoteId);
+      const optician = OPTICIANS.find(o => o.id === state.activeOpticianId) || OPTICIANS[0];
+      if (!q) return;
+
+      const framePrice = parseInt(form.framePrice.value, 10) || 180000;
+      const lensesPrice = parseInt(form.lensesPrice.value, 10) || 100000;
+      const days = parseInt(form.days.value, 10) || 2;
+      const comment = form.comment.value;
+
+      q.responses.push({
+        id: 'resp-' + Date.now(),
+        opticianId: optician.id,
+        opticianName: optician.name,
+        district: optician.district,
+        framePriceMga: framePrice,
+        lensesPriceMga: lensesPrice,
+        totalPriceMga: framePrice + lensesPrice,
+        deliveryDays: days,
+        comment
+      });
+
+      if (q.status === 'pending') {
+        q.status = 'quoted';
+      }
+
+      showToast(`Offre de ${formatAriary(framePrice + lensesPrice)} envoyée à ${q.clientName} !`, 'emerald');
+      render();
+    }
+
+    /* ----------------------------------------------------------------------------
+       ÉCRAN 8A : PROFIL & BASCULE DÉMO CLIENT / OPTICIEN
+       ---------------------------------------------------------------------------- */
+    function renderProfile() {
+      return `
+        <div class="screen-enter px-5 pt-2 pb-6">
+          <h1 class="text-[20px] font-bold text-studio-espresso tracking-tight mb-4">Mon Profil</h1>
+
+          <!-- Carte Identité -->
+          <div class="bg-white rounded-[24px] p-4 border border-black/5 shadow-soft flex items-center gap-3.5 mb-4">
+            <img 
+              src="https://images.unsplash.com/photo-1534528741775-53994a69daeb?auto=format&fit=crop&w=150&q=80" 
+              alt="Rina"
+              onerror="this.src='https://placehold.co/80x80/D9F24F/1C1B18?text=RR'"
+              class="w-14 h-14 rounded-full object-cover"
+            />
+            <div>
+              <h2 class="text-base font-bold text-studio-espresso">${state.user.name}</h2>
+              <p class="font-mono text-xs text-studio-taupe">${state.user.phone}</p>
+              <span class="inline-block mt-1 px-2.5 py-0.5 rounded-full bg-studio-cream text-studio-espresso text-[10px] font-semibold">
+                ${FACE_SHAPES[state.user.faceShape].label} • Antananarivo
+              </span>
+            </div>
+          </div>
+
+          <!-- Switcher Démo Soutenance : Client <-> Opticien (Point critique #1 du cahier des charges) -->
+          <div class="bg-studio-espresso text-white rounded-[24px] p-4 mb-4 shadow-md">
+            <div class="flex items-center justify-between mb-2">
+              <span class="px-2.5 py-0.5 rounded-full bg-studio-lime text-studio-espresso text-[10px] font-bold">
+                Mode Soutenance / Démo
+              </span>
+              <span class="text-[11px] text-white/65">Rôle actif : <strong>${state.role === 'client' ? 'Client' : 'Opticien'}</strong></span>
+            </div>
+            <p class="text-xs text-white/80 leading-relaxed mb-3">
+              Basculez instantanément entre le parcours client et l’espace partenaire opticien (<em>Optique Analakely</em>) sur le même appareil.
+            </p>
+            <button onclick="quickSwitchRole()" class="w-full py-3 px-4 rounded-full bg-studio-lime hover:bg-studio-limeHover text-studio-espresso font-bold text-xs transition">
+              ${state.role === 'client' ? 'Basculer en mode Partenaire Opticien →' : 'Revenir en mode Client →'}
+            </button>
+          </div>
+
+          <!-- Paramètres & Résilience Offline -->
+          <div class="bg-white rounded-[24px] p-4 border border-black/5 shadow-soft space-y-3 text-xs">
+            <div class="flex items-center justify-between py-1">
+              <span class="text-studio-taupe">Cache hors-ligne catalogue</span>
+              <span class="font-semibold text-studio-emerald">Synchronisé (15 montures)</span>
+            </div>
+            <div class="flex items-center justify-between py-1 border-t border-black/5">
+              <span class="text-studio-taupe">Compression ordonnances</span>
+              <span class="font-mono font-semibold text-studio-espresso">JPEG 75% (&lt; 300 Ko)</span>
+            </div>
+            <div class="flex items-center justify-between py-1 border-t border-black/5">
+              <span class="text-studio-taupe">Devise locale</span>
+              <span class="font-mono font-semibold text-studio-espresso">Ariary (MGA)</span>
+            </div>
+          </div>
+
+          <button onclick="navigate('onboarding')" class="w-full mt-5 py-3 rounded-full border border-black/15 text-xs font-semibold text-studio-taupe hover:text-studio-espresso transition">
+            Revoir l’écran d’accueil (Onboarding)
+          </button>
+        </div>
+      `;
+    }
+
+    /* ============================================================================
+       INITIALISATION
+       ============================================================================ */
+    window.addEventListener('DOMContentLoaded', () => {
+      render();
+    });
+  </script>
+</body>
+</html>

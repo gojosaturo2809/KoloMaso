@@ -1,0 +1,15 @@
+name = "kolomaso-quote-api"
+main = "src/index.ts"
+compatibility_date = "2026-12-06"
+workers_dev = true
+
+[vars]
+FIREBASE_PROJECT_ID = "kolomaso"
+FIREBASE_STORAGE_BUCKET = "kolomaso.firebasestorage.app"
+ALLOWED_ORIGINS = "http://localhost:5173,http://localhost,https://localhost,capacitor://localhost"
+
+[triggers]
+crons = ["*/5 * * * *"]
+
+[observability]
+enabled = true
