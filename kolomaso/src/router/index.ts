@@ -9,6 +9,7 @@ import CataloguePage from '@/views/CataloguePage.vue'
 import FrameDetailPage from '@/views/FrameDetailPage.vue'
 import ScanPage from '@/views/ScanPage.vue'
 import ProfilePage from '@/views/ProfilePage.vue'
+import TryOnPage from '@/views/TryOnPage.vue'
 
 const routes = [
   {
@@ -24,6 +25,15 @@ const routes = [
   {
     path: '/register',
     component: RegisterPage,
+  },
+
+  {
+    path: '/tryon/:frameId?',
+    name: 'try-on',
+    component: TryOnPage,
+    meta: {
+      requiresAuth: true,
+    },
   },
 
   {
@@ -73,7 +83,9 @@ const router = createRouter({
   routes,
 })
 
-router.beforeEach((to) => {
+router.beforeEach(async (to) => {
+  await auth.authStateReady()
+
   if (to.meta.requiresAuth && !auth.currentUser) {
     return '/login'
   }

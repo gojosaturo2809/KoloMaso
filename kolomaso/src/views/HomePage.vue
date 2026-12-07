@@ -1,7 +1,7 @@
 <template>
   <ion-page>
     <ion-content :fullscreen="true">
-      <div class="home-page">
+      <div class="home-page">0
         <section class="home-hero">
           <div class="welcome-row">
             <div class="welcome-copy">
