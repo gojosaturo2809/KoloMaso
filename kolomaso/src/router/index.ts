@@ -14,6 +14,7 @@ import PickupScanPage from '@/views/optician/PickupScanPage.vue'
 import InvoicePage from '@/views/InvoicePage.vue'
 import ScanPage from '@/views/ScanPage.vue'
 import ProfilePage from '@/views/ProfilePage.vue'
+import TryOnPage from '@/views/TryOnPage.vue'
 import { getAppUser, getUserLandingRoute } from '@/services/users'
 
 const routes = [
@@ -30,6 +31,16 @@ const routes = [
   {
     path: '/register',
     component: RegisterPage,
+  },
+
+  {
+    path: '/tryon/:frameId?',
+    name: 'try-on',
+    component: TryOnPage,
+    meta: {
+      requiresAuth: true,
+      requiresClient: true,
+    },
   },
 
   {

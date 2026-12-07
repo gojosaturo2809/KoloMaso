@@ -8,7 +8,11 @@ android {
 }
 
 dependencies {
+    implementation project(':capacitor-share')
+    implementation project(':capacitor-filesystem')
+    implementation project(':capacitor-barcode-scanner')
     implementation project(':capacitor-camera')
+    implementation project(':capacitor-push-notifications')
 
 }
 

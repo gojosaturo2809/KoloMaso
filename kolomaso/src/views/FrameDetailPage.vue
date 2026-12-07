@@ -99,6 +99,9 @@
             <ion-button expand="block" fill="clear" class="catalogue-button" @click="showSimilarFrames">
               Voir les montures similaires
             </ion-button>
+            <ion-button expand="block" class="try-on-button" @click="tryOnFrame">
+              Essayer en virtuel
+            </ion-button>
           </div>
         </div>
 
@@ -224,6 +227,11 @@ function requestQuote() {
   if (!frame.value) return
 
   return router.push(`/tabs/quote-request/${frame.value.id}`)
+}
+
+function tryOnFrame() {
+  if (!frame.value) return
+  return router.push({ name: 'try-on', params: { frameId: frame.value.id } })
 }
 
 watch(frameId, id => {
@@ -512,6 +520,18 @@ ion-content {
   height: 46px;
   font-size: 12px;
   font-weight: 600;
+  text-transform: none;
+}
+
+.try-on-button {
+  margin-top: 10px;
+  --background: #d9f24f;
+  --background-hover: #cbe638;
+  --color: #1c1b18;
+  --border-radius: 999px;
+  height: 46px;
+  font-size: 12px;
+  font-weight: 700;
   text-transform: none;
 }
 

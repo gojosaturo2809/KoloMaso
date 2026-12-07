@@ -30,6 +30,16 @@
           </ion-button>
         </div>
 
+        <ion-button
+          v-if="placementManuelDisponible"
+          class="secondary-action"
+          expand="block"
+          fill="outline"
+          @click="goToTryOn"
+        >
+          Essayer quand même (placement manuel)
+        </ion-button>
+
         <ion-card v-if="formes.length" class="analysis-card">
   <ion-card-header>
     <ion-card-title>Résultat de l'analyse</ion-card-title>
@@ -45,6 +55,9 @@
     </ion-chip>
     <ion-button expand="block" @click="openRecommendedFrames">
       Voir les montures recommandées
+    </ion-button>
+    <ion-button expand="block" @click="goToTryOn">
+      Essayer des montures en virtuel
     </ion-button>
   </ion-card-content>
 </ion-card>
@@ -81,10 +94,12 @@ import {
 } from '@ionic/vue';
 import { useCamera } from '@/composables/useCamera';
 import { useFaceLandmarks } from '@/composables/useFaceLandmarks';
+import { useFaceSession } from '@/composables/useFaceSession';
 import type { FaceShape } from '@/types/user';
 import type { FormeScore } from '@/utils/faceShape';
 import { recommanderMontures } from '@/utils/recommendations';
 import type { FrameShape } from '@/types/frame';
+import { normalizeToCanvas } from '@/utils/imageNormalize';
 
 const {
   imageUrl,
@@ -96,10 +111,12 @@ const {
 } = useCamera();
 
 const { error: faceError, initialize, detectFace, analyserVisage, close } = useFaceLandmarks();
+const faceSession = useFaceSession();
 const router = useRouter();
 const imageElement = ref<HTMLImageElement | null>(null);
 const imageLoaded = ref(false);
 const isAnalyzing = ref(false);
+const placementManuelDisponible = ref(false);
 
 const formes = ref<FormeScore[]>([]);
 const montures = ref<FrameShape[]>([]);
@@ -128,6 +145,10 @@ function openRecommendedFrames() {
   });
 }
 
+function goToTryOn() {
+  return router.push('/tryon');
+}
+
 async function handleTakePhoto() {
   const photo = await takePhoto();
   if (photo) resetAnalysis();
@@ -142,6 +163,7 @@ function resetAnalysis() {
   imageLoaded.value = false
   formes.value = []
   montures.value = []
+  placementManuelDisponible.value = false
   message.value = null
 }
 
@@ -154,25 +176,37 @@ async function analyzeFace() {
   isAnalyzing.value = true
   formes.value = []
   montures.value = []
+  placementManuelDisponible.value = false
   message.value = null
 
   try {
     await initialize()
 
-    const result = await detectFace(img)
+    const canvas = normalizeToCanvas(img)
+    await faceSession.setPhoto(canvas)
+
+    const result = await detectFace(canvas)
 
     if (!result || result.faceLandmarks.length === 0) {
+      faceSession.setAnalysis(null, null, [])
+      placementManuelDisponible.value = true
       message.value = 'Aucun visage détecté. Essayez avec une autre photo.'
       return
     }
 
-    const resultatForme = analyserVisage(img.naturalWidth, img.naturalHeight)
+    const pointsVisage = result.faceLandmarks[0]
+    faceSession.setAnalysis(pointsVisage, null, [])
+
+    const resultatForme = analyserVisage(canvas.width, canvas.height)
 
     if (!resultatForme) {
+      faceSession.setAnalysis(pointsVisage, null, [])
+      placementManuelDisponible.value = true
       message.value = 'Impossible de déterminer la forme du visage.'
       return
     }
 
+    faceSession.setAnalysis(pointsVisage, resultatForme.shape, resultatForme.top2)
     formes.value = resultatForme.top2
     montures.value = recommanderMontures(resultatForme.top2)
   } catch (error) {
@@ -184,6 +218,7 @@ async function analyzeFace() {
 }
 async function clearSelection() {
   clearPhoto();
+  faceSession.clear();
   resetAnalysis();
   await nextTick();
 }

@@ -56,7 +56,7 @@ async function uploadAttachment(
 export async function createQuoteRequest(
   data: Omit<QuoteRequest, 'id' | 'createdAt' | 'status' | 'clientId'>,
   attachments: { photoEssayage?: File | null; ordonnance?: File | null } = {}
-): Promise<string> {
+): Promise<{ quoteId: string; photoEssayageUploadFailed: boolean }> {
   if (
     data.opticianIds.length < 1
     || data.opticianIds.length > 3
@@ -79,6 +79,7 @@ export async function createQuoteRequest(
   let ordonnanceUrl: string | undefined
   let ordonnanceContentType: string | undefined
   let ordonnanceFileName: string | undefined
+  let photoEssayageUploadFailed = false
 
   try {
     const attachmentsToUpload = [
@@ -90,14 +91,29 @@ export async function createQuoteRequest(
     }
 
     if (attachments.photoEssayage) {
-      const upload = await uploadAttachment(
-        clientId,
-        quoteId,
-        'essayage',
-        attachments.photoEssayage,
-        uploadedReferences
-      )
-      photoEssayageUrl = upload.url
+      const referencesBeforeEssayage = uploadedReferences.length
+      try {
+        const upload = await uploadAttachment(
+          clientId,
+          quoteId,
+          'essayage',
+          attachments.photoEssayage,
+          uploadedReferences
+        )
+        photoEssayageUrl = upload.url
+      } catch (error) {
+        photoEssayageUploadFailed = true
+        const failedReferences = uploadedReferences.splice(referencesBeforeEssayage)
+        const cleanupResults = await Promise.allSettled(
+          failedReferences.map(reference => deleteObject(reference))
+        )
+        cleanupResults.forEach(result => {
+          if (result.status === 'rejected') {
+            console.error('Impossible de supprimer la photo d’essayage temporaire :', result.reason)
+          }
+        })
+        console.warn('La photo d’essayage n’a pas pu être téléversée ; le devis sera envoyé sans elle.', error)
+      }
     }
 
     if (attachments.ordonnance) {
@@ -135,7 +151,7 @@ export async function createQuoteRequest(
     if (result.quoteId !== quoteId) {
       throw new Error('L’API a renvoyé un identifiant de demande invalide.')
     }
-    return result.quoteId
+    return { quoteId: result.quoteId, photoEssayageUploadFailed }
   } catch (error) {
     const cleanupResults = await Promise.allSettled(
       uploadedReferences.map(reference => deleteObject(reference))

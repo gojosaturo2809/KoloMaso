@@ -88,6 +88,12 @@
               @change="onPhotoEssayageChange"
             >
             <small v-if="photoEssayage" class="selected-file">{{ photoEssayage.name }}</small>
+            <div v-if="essayagePreviewUrl && !success" class="try-on-photo-preview">
+              <img :src="essayagePreviewUrl" alt="Aperçu de la photo d’essayage">
+              <button type="button" @click="removeEssayagePhoto">
+                Retirer la photo d’essayage
+              </button>
+            </div>
           </section>
 
           <section class="form-section">
@@ -106,7 +112,8 @@
           <p v-if="error" class="form-error" role="alert">{{ error }}</p>
           <div v-if="success" class="success-message" role="status">
             <strong>Demande envoyée avec succès.</strong>
-            <span>Vous allez être redirigé vers vos demandes de devis.</span>
+            <span v-if="photoUploadWarning">Le devis est envoyé, mais la photo d’essayage n’a pas pu être jointe.</span>
+            <span v-else>Vous allez être redirigé vers vos demandes de devis.</span>
           </div>
 
           <ion-button
@@ -143,7 +150,8 @@ import {
 } from '@ionic/vue'
 import { arrowBackOutline } from 'ionicons/icons'
 import { createQuoteRequest } from '@/services/quotes'
-import { auth } from '@/services/firebase'
+import { useAuth } from '@/composables/useAuth'
+import { useQuoteDraft } from '@/composables/useQuoteDraft'
 import { useOnlineStatus } from '@/composables/useOnlineStatus'
 import { getFrameById } from '@/services/frames'
 import { getOpticians } from '@/services/opticians'
@@ -158,6 +166,8 @@ import {
 
 const route = useRoute()
 const router = useRouter()
+const quoteDraft = useQuoteDraft()
+const { user } = useAuth()
 const frameId = computed(() =>
   typeof route.params.frameId === 'string' ? route.params.frameId : ''
 )
@@ -165,8 +175,18 @@ const { isOnline } = useOnlineStatus()
 const frame = ref<Frame | null>(null)
 const opticians = ref<Optician[]>([])
 const opticianIds = ref<string[]>([])
-const telephone = ref(auth.currentUser?.phoneNumber ?? '')
-const photoEssayage = ref<File | null>(null)
+const telephone = ref(user.value?.phoneNumber ?? '')
+const draftEssayageFile = quoteDraft.tryOnBlob.value
+  ? new File([quoteDraft.tryOnBlob.value], 'essayage-virtuel.jpg', { type: 'image/jpeg' })
+  : null
+const photoEssayage = ref<File | null>(draftEssayageFile)
+const localEssayagePreviewUrl = ref<string | null>(null)
+const essayagePreviewUrl = computed(() =>
+  localEssayagePreviewUrl.value
+  ?? (photoEssayage.value && photoEssayage.value === draftEssayageFile
+    ? quoteDraft.tryOnPreviewUrl.value
+    : null)
+)
 const ordonnance = ref<File | null>(null)
 const loadingData = ref(true)
 const loading = ref(false)
@@ -174,6 +194,7 @@ const error = ref('')
 const frameError = ref('')
 const opticianError = ref('')
 const success = ref(false)
+const photoUploadWarning = ref(false)
 let redirectTimer: number | undefined
 
 const availableOpticians = computed(() =>
@@ -235,7 +256,21 @@ function onPhotoEssayageChange(event: Event) {
   }
 
   error.value = ''
+  if (localEssayagePreviewUrl.value) URL.revokeObjectURL(localEssayagePreviewUrl.value)
+  localEssayagePreviewUrl.value = file ? URL.createObjectURL(file) : null
+  if (file && draftEssayageFile && file !== draftEssayageFile) {
+    quoteDraft.setTryOn(null)
+  }
   photoEssayage.value = file
+}
+
+function removeEssayagePhoto() {
+  photoEssayage.value = null
+  quoteDraft.setTryOn(null)
+  if (localEssayagePreviewUrl.value) URL.revokeObjectURL(localEssayagePreviewUrl.value)
+  localEssayagePreviewUrl.value = null
+  const input = document.getElementById('essayage')
+  if (input instanceof HTMLInputElement) input.value = ''
 }
 
 function isSupportedImage(file: File) {
@@ -265,8 +300,9 @@ async function loadDetails(id: string) {
   ])
 
   if (frameResult.status === 'fulfilled') {
-    frame.value = frameResult.value
-    if (!frameResult.value) {
+    const draftFrame = quoteDraft.frame.value
+    frame.value = draftFrame?.id === id ? draftFrame : frameResult.value
+    if (!frame.value) {
       frameError.value = 'Cette monture n’existe pas ou n’est plus disponible.'
     }
   } else {
@@ -292,8 +328,7 @@ async function envoyerDemande() {
     return
   }
 
-  const user = auth.currentUser
-  if (!user) {
+  if (!user.value) {
     error.value = 'Vous devez être connecté pour envoyer une demande.'
     return
   }
@@ -322,7 +357,7 @@ async function envoyerDemande() {
       return
     }
 
-    await createQuoteRequest({
+    const result = await createQuoteRequest({
       clientPhone,
       frameId: frame.value.id,
       frameName: frame.value.name,
@@ -333,6 +368,8 @@ async function envoyerDemande() {
       ordonnance: ordonnance.value,
     })
 
+    photoUploadWarning.value = result.photoEssayageUploadFailed
+    quoteDraft.clear()
     success.value = true
 
     redirectTimer = window.setTimeout(() => {
@@ -360,6 +397,7 @@ watch(frameId, id => {
 }, { immediate: true })
 
 onUnmounted(() => {
+  if (localEssayagePreviewUrl.value) URL.revokeObjectURL(localEssayagePreviewUrl.value)
   if (redirectTimer !== undefined) {
     window.clearTimeout(redirectTimer)
   }
@@ -562,6 +600,30 @@ ion-content {
   margin-top: 7px;
   color: #6f7e25;
   font-size: 11px;
+}
+
+.try-on-photo-preview {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-top: 10px;
+}
+
+.try-on-photo-preview img {
+  width: 88px;
+  height: 112px;
+  border-radius: 12px;
+  object-fit: cover;
+}
+
+.try-on-photo-preview button {
+  border: 0;
+  background: transparent;
+  color: #0f4c3a;
+  font: inherit;
+  font-size: 12px;
+  font-weight: 700;
+  text-align: left;
 }
 
 .inline-error,
