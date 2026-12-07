@@ -57,10 +57,10 @@
               </span>
               <span class="feature-arrow"><ion-icon :icon="arrowForwardOutline" /></span>
             </button>
-            <button class="feature-card" @click="router.push('/tabs/scan')">
+            <button class="feature-card" @click="router.push('/tabs/quotes')">
               <span>
-                <strong>Analyse morphologique</strong>
-                <small>Trouvez les formes adaptées à votre visage.</small>
+                <strong>Devis &amp; verres</strong>
+                <small>Consultez les demandes envoyées aux opticiens.</small>
               </span>
               <span class="feature-arrow"><ion-icon :icon="arrowForwardOutline" /></span>
             </button>

@@ -1,35 +1,72 @@
-export type QuoteStatus =
-  | 'pending'
-  | 'quoted'
-  | 'accepted'
+export type QuoteRequestStatus =
+  | 'PENDING'
+  | 'REPLIED'
+  | 'ACCEPTED'
+  | 'REJECTED'
+  | 'PICKED_UP'
 
-export interface Quote {
-  id: string
+export type QuoteResponseStatus =
+  | 'PENDING'
+  | 'ACCEPTED'
+  | 'REJECTED'
+
+export interface QuoteRequest {
+  id?: string
+
   clientId: string
-  clientName: string
   clientPhone: string
+
   frameId: string
   frameName: string
-  frameImageUrl: string
-  prescriptionUrl: string
-  tryOnPhotoUrl?: string
-  targetOpticianIds: string[]
-  notes?: string
-  status: QuoteStatus
-  acceptedResponseId?: string
+  frameImage: string
+
+  opticianIds: string[]
+
+  photoEssayageUrl?: string
+  ordonnanceUrl?: string
+  ordonnanceBase64?: string
+  ordonnanceContentType?: string
+  ordonnanceFileName?: string
   reservationCode?: string
-  createdAt: string
+  acceptedOpticianId?: string
+  invoiceId?: string
+  pickedUpAt?: unknown
+
+  status: QuoteRequestStatus
+
+  createdAt?: unknown
 }
 
 export interface QuoteResponse {
-  id: string
-  quoteId: string
+  id?: string
+
   opticianId: string
   opticianName: string
-  framePriceMga: number
-  lensesPriceMga: number
-  totalPriceMga: number
-  deliveryDays: number
-  opticianComment?: string
-  createdAt: string
+
+  prixMonture: number
+  prixVerres: number
+  delaiJours: number
+
+  commentaire?: string
+
+  status: QuoteResponseStatus
+
+  createdAt?: unknown
+}
+
+export interface QuoteInvoice {
+  id?: string
+  quoteId: string
+  sequenceNumber: number
+  clientId: string
+  clientPhone: string
+  opticianId: string
+  opticianName: string
+  pickupCode: string
+  frameId: string
+  frameName: string
+  prixMonture: number
+  prixVerres: number
+  total: number
+  issuedAt: unknown
 }

@@ -1,0 +1,41 @@
+rules_version = '2';
+service firebase.storage {
+  match /b/{bucket}/o {
+    function signedIn() {
+      return request.auth != null;
+    }
+
+    function canReadQuoteAttachment(clientId, quoteId) {
+      let quote = firestore.get(
+        /databases/(default)/documents/quoteRequests/$(quoteId)
+      ).data;
+      let user = firestore.get(
+        /databases/(default)/documents/users/$(request.auth.uid)
+      ).data;
+      return request.auth.uid == clientId
+        || (
+          quote.clientId == clientId
+          && user.role == 'optician'
+          && user.opticianId is string
+          && user.opticianId in quote.opticianIds
+        );
+    }
+
+    match /quoteRequests/{clientId}/{quoteId}/{attachmentName} {
+      allow read: if signedIn()
+        && canReadQuoteAttachment(clientId, quoteId);
+
+      allow create: if signedIn()
+        && request.auth.uid == clientId
+        && attachmentName in ['essayage', 'ordonnance']
+        && request.resource.size <= 10 * 1024 * 1024
+        && request.resource.contentType is string
+        && request.resource.contentType.matches('^(image/.*|application/pdf)$');
+
+      allow update: if false;
+      allow delete: if signedIn()
+        && request.auth.uid == clientId
+        && attachmentName in ['essayage', 'ordonnance'];
+    }
+  }
+}

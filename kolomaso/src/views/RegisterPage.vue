@@ -44,6 +44,8 @@
                 type="text"
                 placeholder="Votre nom"
                 fill="outline"
+                :minlength="2"
+                :maxlength="80"
                 required
               />
             </div>
@@ -70,6 +72,7 @@
                 type="password"
                 placeholder="Au moins 6 caractères"
                 fill="outline"
+                :minlength="6"
                 required
               />
             </div>
@@ -85,6 +88,7 @@
                 type="password"
                 placeholder="Répétez votre mot de passe"
                 fill="outline"
+                :minlength="6"
                 required
               />
             </div>
@@ -100,7 +104,7 @@
               type="submit"
               expand="block"
               class="register-button"
-              :disabled="loading"
+              :disabled="loading || !isOnline"
             >
               {{
                 loading
@@ -139,10 +143,13 @@ import {
 } from '@ionic/vue'
 
 import { useAuth } from '@/composables/useAuth'
+import { useOnlineStatus } from '@/composables/useOnlineStatus'
+import { isValidEmail } from '@/utils/validation'
 
 const router = useRouter()
 
-const { register } = useAuth()
+const { register, logout } = useAuth()
+const { isOnline } = useOnlineStatus()
 
 const displayName = ref('')
 const email = ref('')
@@ -154,6 +161,23 @@ const errorMessage = ref('')
 
 async function handleRegister() {
   errorMessage.value = ''
+
+  const cleanDisplayName = displayName.value.trim()
+  const cleanEmail = email.value.trim()
+  if (cleanDisplayName.length < 2 || cleanDisplayName.length > 80) {
+    errorMessage.value = 'Le nom doit contenir entre 2 et 80 caractères.'
+    return
+  }
+
+  if (!isValidEmail(cleanEmail)) {
+    errorMessage.value = 'Saisissez une adresse e-mail valide.'
+    return
+  }
+
+  if (!isOnline.value) {
+    errorMessage.value = 'Une connexion Internet est nécessaire pour créer un compte.'
+    return
+  }
 
   if (password.value !== confirmPassword.value) {
     errorMessage.value =
@@ -171,14 +195,15 @@ async function handleRegister() {
 
   try {
     await register(
-      email.value,
+      cleanEmail,
       password.value,
-      displayName.value
+      cleanDisplayName
     )
 
-    await router.push('/tabs/home')
+    await logout()
+    await router.replace('/login')
 
-  } catch (error: any) {
+  } catch (error: unknown) {
     errorMessage.value =
       getFirebaseErrorMessage(error)
   } finally {
@@ -186,8 +211,11 @@ async function handleRegister() {
   }
 }
 
-function getFirebaseErrorMessage(error: any): string {
-  switch (error?.code) {
+function getFirebaseErrorMessage(error: unknown): string {
+  const code = typeof error === 'object' && error !== null && 'code' in error
+    ? error.code
+    : undefined
+  switch (code) {
     case 'auth/email-already-in-use':
       return 'Cette adresse e-mail est déjà utilisée.'
 
@@ -196,6 +224,9 @@ function getFirebaseErrorMessage(error: any): string {
 
     case 'auth/weak-password':
       return 'Le mot de passe est trop faible.'
+
+    case 'auth/network-request-failed':
+      return 'Connexion impossible. Vérifiez votre accès à Internet.'
 
     default:
       return 'Impossible de créer le compte. Veuillez réessayer.'

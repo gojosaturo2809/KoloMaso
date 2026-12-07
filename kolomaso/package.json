@@ -6,6 +6,9 @@
   "scripts": {
     "dev": "vite",
     "build": "vue-tsc && vite build",
+    "worker:dev": "wrangler --config workers/quote-api/wrangler.toml dev",
+    "worker:deploy": "wrangler --config workers/quote-api/wrangler.toml deploy",
+    "worker:typecheck": "tsc --noEmit -p workers/quote-api/tsconfig.json",
     "preview": "vite preview",
     "lint": "npm run eslint && npm run typecheck:e2e && npm run prettier -- --check",
     "lint:fix": "npm run eslint -- --fix && npm run prettier -- --write",
@@ -19,16 +22,22 @@
   },
   "dependencies": {
     "@capacitor/android": "^9.0.0",
+    "@capacitor/barcode-scanner": "^4.0.0",
     "@capacitor/camera": "^9.0.0",
     "@capacitor/core": "^9.0.0",
+<<<<<<< HEAD
     "@capacitor/filesystem": "^9.0.0",
     "@capacitor/share": "^9.0.2",
+=======
+    "@capacitor/push-notifications": "^9.0.2",
+>>>>>>> dev
     "@ionic/pwa-elements": "^3.4.0",
     "@ionic/vue": "^9.0.0",
     "@ionic/vue-router": "^9.0.0",
     "@mediapipe/tasks-vision": "^1.2.3",
     "firebase": "^13.4.0",
     "ionicons": "^8.1.1",
+    "qrcode": "^1.5.4",
     "vue": "^3.5.0",
     "vue-router": "^5.0.0"
   },
@@ -39,6 +48,7 @@
     "@ionic/prettier-config": "^4.0.0",
     "@playwright/test": "^1.64.1",
     "@types/node": "^24.0.0",
+    "@types/qrcode": "^1.5.5",
     "@vitejs/plugin-legacy": "^8.0.0",
     "@vitejs/plugin-vue": "^6.0.0",
     "@vue/eslint-config-typescript": "^14.9.0",
@@ -52,7 +62,8 @@
     "typescript": "~5.9.0",
     "vite": "^8.0.0",
     "vitest": "^5.1.0",
-    "vue-tsc": "^3.3.5"
+    "vue-tsc": "^3.3.5",
+    "wrangler": "^4.171.0"
   },
   "prettier": "@ionic/prettier-config",
   "description": "An Ionic project"

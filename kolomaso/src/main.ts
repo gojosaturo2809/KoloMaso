@@ -21,6 +21,7 @@ import '@ionic/vue/css/text-transformation.css';
 import '@ionic/vue/css/flex-utils.css';
 import '@ionic/vue/css/display.css';
 import { initializeAuth } from './composables/useAuth'
+import { initializePushNotifications } from './services/pushNotifications'
 
 /**
  * Ionic Dark Mode
@@ -37,6 +38,7 @@ import '@ionic/vue/css/palettes/dark.system.css';
 import './theme/variables.css';
 defineCustomElements(window);
 initializeAuth()
+initializePushNotifications(router)
 const app = createApp(App).use(IonicVue).use(router);
 
 router.isReady().then(() => {
