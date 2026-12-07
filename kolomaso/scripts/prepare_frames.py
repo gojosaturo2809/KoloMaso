@@ -11,9 +11,11 @@ import argparse
 import hashlib
 import math
 import re
+from collections import Counter
 from io import BytesIO
 from pathlib import Path
 
+import numpy as np
 from PIL import Image, ImageDraw, ImageFont
 from rembg import new_session, remove
 
@@ -26,6 +28,10 @@ CONTACT_CELL_WIDTH = 260
 CONTACT_CELL_HEIGHT = 300
 CONTACT_BACKGROUND = (36, 95, 158)
 REMBG_MODEL = "u2netp"
+EDGE_COLOR_TOLERANCE = 6
+MIN_EDGE_COLOR_COUNT = 12
+EDGE_COLOR_TOLERANCE = 18
+MIN_EDGE_COLOR_COUNT = 8
 
 
 def frame_sort_key(path: Path) -> tuple[int, str]:
@@ -75,6 +81,43 @@ def remove_background(image_path: Path, session: object) -> Image.Image:
         with Image.open(BytesIO(result)) as decoded:
             return decoded.convert("RGBA")
     raise TypeError(f"rembg a renvoyé un type inattendu : {type(result).__name__}")
+
+
+def remove_embedded_background(image_path: Path, cutout: Image.Image) -> Image.Image:
+    """Nettoie les couleurs de fond incrustées dans les ouvertures de la monture.
+
+    Le masque rembg enlève le fond connecté aux bords. Cette seconde passe
+    apprend les tons du damier sur les bords de la source puis les rend
+    transparents même dans les verres. Le seuil serré limite la perte de pixels
+    de monture proches du fond ; ces assets restent à valider visuellement.
+    """
+    with Image.open(image_path) as image:
+        source = np.asarray(image.convert("RGB"), dtype=np.int16)
+    rgba = np.asarray(cutout.convert("RGBA"), dtype=np.uint8).copy()
+    height, width = source.shape[:2]
+    edge = np.concatenate(
+        (source[0], source[-1], source[:, 0], source[:, -1]), axis=0
+    )
+    neutral_edge = edge[(edge.max(axis=1) - edge.min(axis=1)) <= 12]
+    if not len(neutral_edge):
+        return Image.fromarray(rgba, mode="RGBA")
+
+    colors, counts = np.unique(neutral_edge, axis=0, return_counts=True)
+    palette = colors[counts >= MIN_EDGE_COLOR_COUNT]
+    if not len(palette):
+        return Image.fromarray(rgba, mode="RGBA")
+
+    source_neutral = (source.max(axis=2) - source.min(axis=2)) <= 12
+    candidate = source_neutral & (rgba[:, :, 3] > ALPHA_THRESHOLD)
+    matches = np.zeros((height, width), dtype=bool)
+    for color in palette:
+        distance = np.max(np.abs(source - color), axis=2)
+        matches |= distance <= EDGE_COLOR_TOLERANCE
+
+    gray = source.mean(axis=2)
+    checker_shades = source_neutral & (gray >= 150) & (gray <= 255)
+    rgba[candidate & (matches | checker_shades), 3] = 0
+    return Image.fromarray(rgba, mode="RGBA")
 
 
 def find_pngs(input_dir: Path) -> list[Path]:
@@ -134,7 +177,8 @@ def prepare_frames(input_dir: Path, output_dir: Path, first_id: int) -> None:
         content_hashes[digest] = source_path
         output_path = output_dir / f"monture-{next_id}.png"
         try:
-            processed = normalized_output(remove_background(source_path, session))
+            cutout = remove_background(source_path, session)
+            processed = normalized_output(remove_embedded_background(source_path, cutout))
             processed.save(output_path, format="PNG", optimize=True)
         except Exception as error:
             output_path.unlink(missing_ok=True)
