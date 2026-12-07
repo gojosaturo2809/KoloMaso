@@ -152,10 +152,10 @@
               <ion-button
                 class="quote-button"
                 expand="block"
-                :disabled="!hasQuoteRequestRoute"
+                :disabled="!activeFrame"
                 @click="requestQuote"
               >
-                {{ hasQuoteRequestRoute ? 'Demander un devis' : 'Devis bientôt disponible' }}
+                Demander un devis
               </ion-button>
             </template>
           </section>
@@ -267,7 +267,6 @@ const hasCaptureForActiveFrame = computed(() =>
   quoteDraft.tryOnBlob.value !== null &&
   quoteDraft.frame.value?.id === activeFrame.value?.id,
 )
-const hasQuoteRequestRoute = computed(() => router.hasRoute('quote-request'))
 
 function isRecommended(frame: Frame): boolean {
   return faceShape.value ? estMontureRecommandee(faceShape.value, frame.shape) : false
@@ -414,8 +413,9 @@ async function shareTryOn(): Promise<void> {
 }
 
 function requestQuote(): void {
-  if (!hasQuoteRequestRoute.value) return
-  void router.push('/quote-request')
+  const frame = activeFrame.value
+  if (!frame) return
+  void router.push(`/tabs/quote-request/${encodeURIComponent(frame.id)}`)
 }
 
 function goBack(): void {
